@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Événements · EEMI Events{% endblock %}
+
+{% block body %}
+    <h1>Événements</h1>
+
+    {% for event in events %}
+        <article>
+            <h2>{{ event.title }}</h2>
+            <a href="{{ path('app_event_show', { slug: event.slug }) }}">Voir</a>
+        </article>
+    {% else %}
+        <p>Aucun événement.</p>
+    {% endfor %}
+{% endblock %}
