@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
+use App\Application\RegisterToEvent;
 use App\Entity\Event;
+use App\Entity\User;
 use App\Repository\EventRepository;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -11,11 +13,17 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class EventController extends AbstractController
 {
+    public function __construct(
+        private readonly EventRepository $events,
+        private readonly RegisterToEvent $registerToEvent,
+    ) {
+    }
+
     #[Route('/events', name: 'app_event_index', methods: ['GET'])]
-    public function index(EventRepository $eventRepository): Response
+    public function index(): Response
     {
         return $this->render('event/index.html.twig', [
-            'events' => $eventRepository->findUpcomingPublished(),
+            'events' => $this->events->findUpcomingPublished(),
         ]);
     }
 
@@ -26,6 +34,26 @@ final class EventController extends AbstractController
     ): Response {
         return $this->render('event/show.html.twig', [
             'event' => $event,
+        ]);
+    }
+
+    #[Route('/events/{id}/register', name: 'app_event_register', methods: ['POST'])]
+    public function register(Event $event): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        try {
+            ($this->registerToEvent)($user, $event);
+            $this->addFlash('success', 'Inscription confirmée.');
+        } catch (\DomainException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+        }
+
+        return $this->redirectToRoute('app_event_show', [
+            'slug' => $event->getSlug(),
         ]);
     }
 }

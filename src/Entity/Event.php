@@ -246,6 +246,23 @@ class Event
         return $this;
     }
 
+    public function hasAvailableSeats(): bool
+    {
+        return $this->registrations->count() < $this->capacity;
+    }
+
+    public function isPast(): bool
+    {
+        return $this->startsAt <= new \DateTimeImmutable();
+    }
+
+    public function isRegistrationOpen(): bool
+    {
+        return $this->status === 'published'
+            && !$this->isPast()
+            && $this->hasAvailableSeats();
+    }
+
     /**
      * @return Collection<int, Registration>
      */

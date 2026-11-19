@@ -23,6 +23,12 @@
             <a href="{{ path('app_home') }}">EEMI Events</a>
         </header>
         <main>
+            {% for message in app.flashes('success') %}
+                <p>{{ message }}</p>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <p>{{ message }}</p>
+            {% endfor %}
             {% block body %}{% endblock %}
         </main>
     </body>

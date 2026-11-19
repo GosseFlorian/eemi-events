@@ -13,6 +13,9 @@
         <li>Capacité : {{ event.capacity }}</li>
         <li>Statut : {{ event.status }}</li>
     </ul>
+    <form method="post" action="{{ path('app_event_register', { id: event.id }) }}">
+        <button type="submit">S'inscrire</button>
+    </form>
     <p>
         <a href="{{ path('app_event_index') }}">Retour à la liste</a>
     </p>
