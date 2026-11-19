@@ -22,10 +22,16 @@
         </a>
     {% endif %}
     {% if is_granted('EVENT_DELETE', event) %}
-        <p>Tu peux supprimer cet événement.</p>
+        <form method="post" action="{{ path('app_event_delete', { id: event.id }) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ event.id) }}">
+            <button>Supprimer</button>
+        </form>
     {% endif %}
-    {% if is_granted('EVENT_PUBLISH', event) %}
-        <p>Tu peux publier cet événement.</p>
+    {% if is_granted('EVENT_PUBLISH', event) and event.status != 'published' %}
+        <form method="post" action="{{ path('app_event_publish', { id: event.id }) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('publish' ~ event.id) }}">
+            <button>Publier</button>
+        </form>
     {% endif %}
     <p>
         <a href="{{ path('app_event_index') }}">Retour à la liste</a>

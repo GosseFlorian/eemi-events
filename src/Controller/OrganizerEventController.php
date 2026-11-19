@@ -73,4 +73,44 @@ final class OrganizerEventController extends AbstractController
             'event' => $event,
         ]);
     }
+
+    #[Route('/organizer/events/{id}', name: 'app_event_delete', methods: ['POST'])]
+    public function delete(
+        Request $request,
+        Event $event,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $this->denyAccessUnlessGranted(EventVoter::DELETE, $event);
+
+        if (!$this->isCsrfTokenValid('delete'.$event->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $entityManager->remove($event);
+        $entityManager->flush();
+        $this->addFlash('success', 'Événement supprimé.');
+
+        return $this->redirectToRoute('app_event_index');
+    }
+
+    #[Route('/organizer/events/{id}/publish', name: 'app_event_publish', methods: ['POST'])]
+    public function publish(
+        Request $request,
+        Event $event,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $this->denyAccessUnlessGranted(EventVoter::PUBLISH, $event);
+
+        if (!$this->isCsrfTokenValid('publish'.$event->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $event->setStatus('published');
+        $entityManager->flush();
+        $this->addFlash('success', 'Événement publié.');
+
+        return $this->redirectToRoute('app_event_show', [
+            'slug' => $event->getSlug(),
+        ]);
+    }
 }
