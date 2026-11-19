@@ -1,10 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ slug }} · EEMI Events{% endblock %}
+{% block title %}{{ event.title }} · EEMI Events{% endblock %}
 
 {% block body %}
-    <h1>Événement : {{ slug }}</h1>
-    <p>Le détail viendra de la base de données plus tard.</p>
+    <h1>{{ event.title }}</h1>
+    <p>{{ event.description }}</p>
+    <ul>
+        <li>Catégorie : {{ event.category.name }}</li>
+        <li>Lieu : {{ event.venue.name }} · {{ event.venue.city }}</li>
+        <li>Début : {{ event.startsAt|date('d/m/Y H:i') }}</li>
+        <li>Fin : {{ event.endsAt|date('d/m/Y H:i') }}</li>
+        <li>Capacité : {{ event.capacity }}</li>
+        <li>Statut : {{ event.status }}</li>
+    </ul>
     <p>
         <a href="{{ path('app_event_index') }}">Retour à la liste</a>
     </p>
