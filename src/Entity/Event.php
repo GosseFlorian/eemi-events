@@ -7,6 +7,8 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: EventRepository::class)]
 #[ORM\Table(name: 'event')]
@@ -17,12 +19,16 @@ class Event
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 3, max: 150)]
     #[ORM\Column(length: 150)]
     private string $title = '';
 
     #[ORM\Column(length: 180, unique: true)]
     private string $slug = '';
 
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 20)]
     #[ORM\Column(type: Types::TEXT)]
     private string $description = '';
 
@@ -32,6 +38,7 @@ class Event
     #[ORM\Column]
     private \DateTimeImmutable $endsAt;
 
+    #[Assert\Positive]
     #[ORM\Column]
     private int $capacity = 1;
 
@@ -41,6 +48,7 @@ class Event
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    #[Assert\NotNull]
     #[ORM\Column]
     private \DateTimeImmutable $registrationDeadline;
 
@@ -134,6 +142,24 @@ class Event
         $this->endsAt = $endsAt;
 
         return $this;
+    }
+
+    #[Assert\Callback]
+    public function validateDates(ExecutionContextInterface $context): void
+    {
+        if ($this->endsAt <= $this->startsAt) {
+            $context
+                ->buildViolation('La date de fin doit être après le début.')
+                ->atPath('endsAt')
+                ->addViolation();
+        }
+
+        if ($this->registrationDeadline >= $this->startsAt) {
+            $context
+                ->buildViolation('La date limite d\'inscription doit être avant le début.')
+                ->atPath('registrationDeadline')
+                ->addViolation();
+        }
     }
 
     public function getCapacity(): int

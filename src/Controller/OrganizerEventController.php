@@ -2,9 +2,14 @@
 
 namespace App\Controller;
 
+use App\Entity\Event;
+use App\Form\EventType;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 
 final class OrganizerEventController extends AbstractController
 {
@@ -12,5 +17,33 @@ final class OrganizerEventController extends AbstractController
     public function index(): Response
     {
         return $this->render('organizer/event/index.html.twig');
+    }
+
+    #[Route('/organizer/events/new', name: 'app_event_new')]
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $event = new Event();
+        $form = $this->createForm(EventType::class, $event);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $event->setOrganizer($this->getUser());
+            $event->setSlug(
+                (new AsciiSlugger())->slug($event->getTitle())->lower()->toString()
+            );
+            $entityManager->persist($event);
+            $entityManager->flush();
+            $this->addFlash('success', 'Événement créé.');
+
+            return $this->redirectToRoute('app_event_show', [
+                'slug' => $event->getSlug(),
+            ]);
+        }
+
+        return $this->render('event/new.html.twig', [
+            'form' => $form,
+        ]);
     }
 }
