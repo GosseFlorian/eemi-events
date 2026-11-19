@@ -59,6 +59,14 @@ class Registration
         return $this;
     }
 
+    public function cancel(): static
+    {
+        $this->status = 'cancelled';
+        $this->cancelledAt = new \DateTimeImmutable();
+
+        return $this;
+    }
+
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;

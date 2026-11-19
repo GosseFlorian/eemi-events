@@ -18,6 +18,14 @@ class RegistrationRepository extends ServiceEntityRepository
         parent::__construct($registry, Registration::class);
     }
 
+    public function findFor(User $user, Event $event): ?Registration
+    {
+        return $this->findOneBy([
+            'user' => $user,
+            'event' => $event,
+        ]);
+    }
+
     public function existsFor(User $user, Event $event): bool
     {
         $count = $this->createQueryBuilder('r')

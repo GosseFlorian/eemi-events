@@ -13,9 +13,15 @@
         <li>Capacité : {{ event.capacity }}</li>
         <li>Statut : {{ event.status }}</li>
     </ul>
-    <form method="post" action="{{ path('app_event_register', { id: event.id }) }}">
-        <button type="submit">S'inscrire</button>
-    </form>
+    {% if registration and registration.status == 'confirmed' %}
+        <form method="post" action="{{ path('app_event_cancel', { id: event.id }) }}">
+            <button type="submit">Annuler mon inscription</button>
+        </form>
+    {% elseif not registration %}
+        <form method="post" action="{{ path('app_event_register', { id: event.id }) }}">
+            <button type="submit">S'inscrire</button>
+        </form>
+    {% endif %}
     {% if is_granted('EVENT_EDIT', event) %}
         <a href="{{ path('app_event_edit', { id: event.id }) }}">
             Modifier

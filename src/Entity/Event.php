@@ -248,7 +248,11 @@ class Event
 
     public function hasAvailableSeats(): bool
     {
-        return $this->registrations->count() < $this->capacity;
+        $confirmed = $this->registrations->filter(
+            static fn (Registration $registration): bool => $registration->getStatus() === 'confirmed'
+        );
+
+        return $confirmed->count() < $this->capacity;
     }
 
     public function isPast(): bool
