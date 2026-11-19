@@ -8,6 +8,7 @@
     {% for event in events %}
         <article>
             <h2>{{ event.title }}</h2>
+            <p>{{ event.startsAt|date('d/m/Y H:i') }}</p>
             <a href="{{ path('app_event_show', { slug: event.slug }) }}">Voir</a>
         </article>
     {% else %}
