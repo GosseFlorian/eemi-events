@@ -17,7 +17,9 @@
         <button type="submit">S'inscrire</button>
     </form>
     {% if is_granted('EVENT_EDIT', event) %}
-        <p>Tu peux modifier cet événement.</p>
+        <a href="{{ path('app_event_edit', { id: event.id }) }}">
+            Modifier
+        </a>
     {% endif %}
     {% if is_granted('EVENT_DELETE', event) %}
         <p>Tu peux supprimer cet événement.</p>
