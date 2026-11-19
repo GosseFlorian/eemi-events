@@ -8,6 +8,8 @@ use App\Entity\User;
 use App\Exception\AlreadyRegistered;
 use App\Exception\EventRegistrationClosed;
 use App\Repository\RegistrationRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class RegisterToEvent
@@ -20,25 +22,45 @@ final class RegisterToEvent
 
     public function __invoke(User $user, Event $event): Registration
     {
-        if (!$event->isRegistrationOpen()) {
-            throw new EventRegistrationClosed(
-                'Les inscriptions sont fermées.'
-            );
-        }
+        try {
+            return $this->entityManager->wrapInTransaction(
+                function () use ($user, $event): Registration {
+                    $lockedEvent = $this->entityManager->find(
+                        Event::class,
+                        $event->getId(),
+                        LockMode::PESSIMISTIC_WRITE,
+                    );
 
-        if ($this->registrations->existsFor($user, $event)) {
+                    if (!$lockedEvent instanceof Event
+                        || $lockedEvent->getStatus() !== 'published'
+                        || $lockedEvent->isPast()
+                        || $this->registrations->countConfirmedFor($lockedEvent) >= $lockedEvent->getCapacity()
+                    ) {
+                        throw new EventRegistrationClosed(
+                            'Les inscriptions sont fermées.'
+                        );
+                    }
+
+                    if ($this->registrations->existsFor($user, $lockedEvent)) {
+                        throw new AlreadyRegistered(
+                            'Vous êtes déjà inscrit.'
+                        );
+                    }
+
+                    $registration = new Registration(
+                        user: $user,
+                        event: $lockedEvent,
+                    );
+                    $this->entityManager->persist($registration);
+
+                    return $registration;
+                }
+            );
+        } catch (UniqueConstraintViolationException $exception) {
             throw new AlreadyRegistered(
-                'Vous êtes déjà inscrit.'
+                'Vous êtes déjà inscrit.',
+                previous: $exception,
             );
         }
-
-        $registration = new Registration(
-            user: $user,
-            event: $event,
-        );
-        $this->entityManager->persist($registration);
-        $this->entityManager->flush();
-
-        return $registration;
     }
 }

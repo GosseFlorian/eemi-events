@@ -39,4 +39,18 @@ class RegistrationRepository extends ServiceEntityRepository
 
         return (int) $count > 0;
     }
+
+    public function countConfirmedFor(Event $event): int
+    {
+        $count = $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->andWhere('r.event = :event')
+            ->andWhere('r.status = :status')
+            ->setParameter('event', $event)
+            ->setParameter('status', 'confirmed')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return (int) $count;
+    }
 }
