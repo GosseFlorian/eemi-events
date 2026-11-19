@@ -16,6 +16,15 @@
     <form method="post" action="{{ path('app_event_register', { id: event.id }) }}">
         <button type="submit">S'inscrire</button>
     </form>
+    {% if is_granted('EVENT_EDIT', event) %}
+        <p>Tu peux modifier cet événement.</p>
+    {% endif %}
+    {% if is_granted('EVENT_DELETE', event) %}
+        <p>Tu peux supprimer cet événement.</p>
+    {% endif %}
+    {% if is_granted('EVENT_PUBLISH', event) %}
+        <p>Tu peux publier cet événement.</p>
+    {% endif %}
     <p>
         <a href="{{ path('app_event_index') }}">Retour à la liste</a>
     </p>

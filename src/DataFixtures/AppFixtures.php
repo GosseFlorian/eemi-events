@@ -27,6 +27,7 @@ class AppFixtures extends Fixture
 
         $user = $this->createUser('user@eemi-events.test', 'password');
         $organizer = $this->createUser('organizer@eemi-events.test', 'password', ['ROLE_ORGANIZER']);
+        $organizerB = $this->createUser('organizer-b@eemi-events.test', 'password', ['ROLE_ORGANIZER']);
         $admin = $this->createUser('admin@eemi-events.test', 'password', ['ROLE_ADMIN']);
 
         $event = (new Event())
@@ -46,6 +47,7 @@ class AppFixtures extends Fixture
         $manager->persist($venue);
         $manager->persist($user);
         $manager->persist($organizer);
+        $manager->persist($organizerB);
         $manager->persist($admin);
         $manager->persist($event);
         $manager->flush();
