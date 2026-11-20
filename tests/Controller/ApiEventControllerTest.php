@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Tests\Controller;
+
+use App\Entity\Category;
+use App\Entity\Event;
+use App\Entity\User;
+use App\Entity\Venue;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+final class ApiEventControllerTest extends WebTestCase
+{
+    private KernelBrowser $client;
+    private EntityManagerInterface $entityManager;
+
+    protected function setUp(): void
+    {
+        $this->client = static::createClient();
+        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+    }
+
+    public function testShowPublishedEventReturns200(): void
+    {
+        [, $event] = $this->persistPublishedEvent();
+
+        $this->client->request('GET', '/api/events/'.$event->getId());
+
+        self::assertResponseStatusCodeSame(200);
+        $payload = $this->jsonPayload();
+        self::assertSame($event->getId(), $payload['id']);
+        self::assertSame($event->getTitle(), $payload['title']);
+        self::assertArrayHasKey('startsAt', $payload);
+        self::assertSame('EEMI Paris', $payload['venue']['name']);
+        self::assertArrayNotHasKey('organizer', $payload);
+        self::assertStringNotContainsString('password', $this->client->getResponse()->getContent() ?: '');
+    }
+
+    public function testShowDraftEventReturns404(): void
+    {
+        [, $event] = $this->persistPublishedEvent(['status' => 'draft']);
+
+        $this->client->request('GET', '/api/events/'.$event->getId());
+
+        self::assertResponseStatusCodeSame(404);
+        $payload = $this->jsonPayload();
+        self::assertSame('Not found.', $payload['error']);
+        self::assertStringNotContainsString('draft', $this->client->getResponse()->getContent() ?: '');
+    }
+
+    public function testShowUnknownEventReturns404(): void
+    {
+        $this->client->request('GET', '/api/events/999999');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testIndexHonorsLimitQueryParameter(): void
+    {
+        $this->persistPublishedEvent();
+        $this->persistPublishedEvent();
+
+        $this->client->request('GET', '/api/events?limit=1');
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertCount(1, $this->jsonPayload());
+    }
+
+    public function testRegisterReturns201(): void
+    {
+        [$user, $event] = $this->persistPublishedEvent();
+        $this->client->loginUser($user);
+
+        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+
+        self::assertResponseStatusCodeSame(201);
+        $payload = $this->jsonPayload();
+        self::assertSame('confirmed', $payload['status']);
+        self::assertArrayHasKey('id', $payload);
+    }
+
+    public function testRegisterAnonymousReturns401(): void
+    {
+        [, $event] = $this->persistPublishedEvent();
+
+        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testRegisterTwiceReturns409(): void
+    {
+        [$user, $event] = $this->persistPublishedEvent();
+        $this->client->loginUser($user);
+
+        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+        self::assertResponseStatusCodeSame(201);
+
+        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+
+        self::assertResponseStatusCodeSame(409);
+    }
+
+    public function testRegisterToDraftReturns404(): void
+    {
+        [$user, $event] = $this->persistPublishedEvent(['status' => 'draft']);
+        $this->client->loginUser($user);
+
+        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function jsonPayload(): array
+    {
+        $content = $this->client->getResponse()->getContent();
+        self::assertNotFalse($content);
+        self::assertJson($content);
+
+        /** @var array<string, mixed> $payload */
+        $payload = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+
+        return $payload;
+    }
+
+    /**
+     * @param array{status?: string} $overrides
+     *
+     * @return array{0: User, 1: Event}
+     */
+    private function persistPublishedEvent(array $overrides = []): array
+    {
+        $suffix = bin2hex(random_bytes(4));
+
+        $organizer = $this->user('organizer-'.$suffix.'@eemi-events.test', ['ROLE_ORGANIZER']);
+        $user = $this->user('user-'.$suffix.'@eemi-events.test');
+        $category = (new Category())->setName('Tech '.$suffix);
+        $venue = (new Venue())->setName('EEMI Paris')->setCity('Paris');
+
+        $event = (new Event())
+            ->setTitle('Event '.$suffix)
+            ->setSlug('event-'.$suffix)
+            ->setDescription('Découvrir Symfony en pratique.')
+            ->setCapacity(80)
+            ->setStatus($overrides['status'] ?? 'published')
+            ->setStartsAt(new \DateTimeImmutable('+10 days 18:00'))
+            ->setEndsAt(new \DateTimeImmutable('+10 days 20:00'))
+            ->setRegistrationDeadline(new \DateTimeImmutable('+8 days 18:00'))
+            ->setCategory($category)
+            ->setVenue($venue)
+            ->setOrganizer($organizer);
+
+        $this->entityManager->persist($organizer);
+        $this->entityManager->persist($user);
+        $this->entityManager->persist($category);
+        $this->entityManager->persist($venue);
+        $this->entityManager->persist($event);
+        $this->entityManager->flush();
+
+        return [$user, $event];
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    private function user(string $email, array $roles = []): User
+    {
+        return (new User())
+            ->setEmail($email)
+            ->setRoles($roles)
+            ->setPassword('unused');
+    }
+}
