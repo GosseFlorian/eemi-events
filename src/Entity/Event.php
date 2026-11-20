@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -17,11 +18,13 @@ class Event
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['event:read'])]
     private ?int $id = null;
 
     #[Assert\NotBlank]
     #[Assert\Length(min: 3, max: 150)]
     #[ORM\Column(length: 150)]
+    #[Groups(['event:read'])]
     private string $title = '';
 
     #[ORM\Column(length: 180, unique: true)]
@@ -33,6 +36,7 @@ class Event
     private string $description = '';
 
     #[ORM\Column]
+    #[Groups(['event:read'])]
     private \DateTimeImmutable $startsAt;
 
     #[ORM\Column]
@@ -58,6 +62,7 @@ class Event
 
     #[ORM\ManyToOne(inversedBy: 'events')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['event:read'])]
     private ?Venue $venue = null;
 
     #[ORM\ManyToOne(inversedBy: 'organizedEvents')]

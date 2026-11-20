@@ -6,6 +6,7 @@ use App\Repository\VenueRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: VenueRepository::class)]
 #[ORM\Table(name: 'venue')]
@@ -17,9 +18,11 @@ class Venue
     private ?int $id = null;
 
     #[ORM\Column(length: 150)]
+    #[Groups(['event:read'])]
     private string $name = '';
 
     #[ORM\Column(length: 100)]
+    #[Groups(['event:read'])]
     private string $city = '';
 
     /**
