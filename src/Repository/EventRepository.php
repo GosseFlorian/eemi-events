@@ -19,16 +19,37 @@ class EventRepository extends ServiceEntityRepository
     /**
      * @return Event[]
      */
-    public function findUpcomingPublished(int $limit = 20): array
-    {
-        return $this->createQueryBuilder('e')
+    public function findUpcomingPublished(
+        int $limit = 20,
+        ?int $categoryId = null,
+        ?string $city = null,
+        ?\DateTimeImmutable $from = null,
+    ): array {
+        $qb = $this->createQueryBuilder('e')
+            ->innerJoin('e.venue', 'v')->addSelect('v')
+            ->innerJoin('e.category', 'c')->addSelect('c')
             ->andWhere('e.status = :status')
             ->andWhere('e.startsAt >= :now')
             ->setParameter('status', 'published')
             ->setParameter('now', new \DateTimeImmutable())
             ->orderBy('e.startsAt', 'ASC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
+            ->setMaxResults($limit);
+
+        if ($categoryId !== null) {
+            $qb->andWhere('c.id = :categoryId')
+                ->setParameter('categoryId', $categoryId);
+        }
+
+        if ($city !== null && $city !== '') {
+            $qb->andWhere('LOWER(v.city) = LOWER(:city)')
+                ->setParameter('city', $city);
+        }
+
+        if ($from instanceof \DateTimeImmutable) {
+            $qb->andWhere('e.startsAt >= :from')
+                ->setParameter('from', $from);
+        }
+
+        return $qb->getQuery()->getResult();
     }
 }

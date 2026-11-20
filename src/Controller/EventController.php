@@ -6,10 +6,12 @@ use App\Application\CancelRegistration;
 use App\Application\RegisterToEvent;
 use App\Entity\Event;
 use App\Entity\User;
+use App\Repository\CategoryRepository;
 use App\Repository\EventRepository;
 use App\Repository\RegistrationRepository;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -24,10 +26,27 @@ final class EventController extends AbstractController
     }
 
     #[Route('/events', name: 'app_event_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(Request $request, CategoryRepository $categories): Response
     {
+        $categoryId = $request->query->getInt('category') ?: null;
+        $city = trim($request->query->getString('city'));
+        $fromRaw = $request->query->getString('from');
+        $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', $fromRaw) === 1
+            ? new \DateTimeImmutable($fromRaw)
+            : null;
+
         return $this->render('event/index.html.twig', [
-            'events' => $this->events->findUpcomingPublished(),
+            'events' => $this->events->findUpcomingPublished(
+                categoryId: $categoryId,
+                city: $city !== '' ? $city : null,
+                from: $from,
+            ),
+            'categories' => $categories->findBy([], ['name' => 'ASC']),
+            'filters' => [
+                'city' => $city,
+                'category' => $categoryId,
+                'from' => $fromRaw,
+            ],
         ]);
     }
 
@@ -48,10 +67,14 @@ final class EventController extends AbstractController
     }
 
     #[Route('/events/{id}/register', name: 'app_event_register', methods: ['POST'])]
-    public function register(Event $event): Response
+    public function register(Request $request, Event $event): Response
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!$this->isCsrfTokenValid('register'.$event->getId(), $request->request->get('_token'))) {
             throw $this->createAccessDeniedException();
         }
 
@@ -68,10 +91,14 @@ final class EventController extends AbstractController
     }
 
     #[Route('/events/{id}/cancel', name: 'app_event_cancel', methods: ['POST'])]
-    public function cancel(Event $event): Response
+    public function cancel(Request $request, Event $event): Response
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!$this->isCsrfTokenValid('cancel'.$event->getId(), $request->request->get('_token'))) {
             throw $this->createAccessDeniedException();
         }
 

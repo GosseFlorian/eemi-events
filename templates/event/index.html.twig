@@ -5,6 +5,29 @@
 {% block body %}
     <h1>Événements</h1>
 
+    <form method="get">
+        <label>
+            Ville
+            <input type="text" name="city" value="{{ filters.city }}">
+        </label>
+        <label>
+            Catégorie
+            <select name="category">
+                <option value="">Toutes</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {{ filters.category == category.id ? 'selected' }}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            À partir du
+            <input type="date" name="from" value="{{ filters.from }}">
+        </label>
+        <button type="submit">Filtrer</button>
+    </form>
+
     {% for event in events %}
         <article>
             <h2>{{ event.title }}</h2>

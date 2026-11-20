@@ -20,10 +20,14 @@ class AppFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         $category = (new Category())->setName('Tech');
+        $categoryDesign = (new Category())->setName('Design');
 
         $venue = (new Venue())
             ->setName('EEMI Paris')
             ->setCity('Paris');
+        $venueLyon = (new Venue())
+            ->setName('EEMI Lyon')
+            ->setCity('Lyon');
 
         $user = $this->createUser('user@eemi-events.test', 'password');
         $organizer = $this->createUser('organizer@eemi-events.test', 'password', ['ROLE_ORGANIZER']);
@@ -43,13 +47,29 @@ class AppFixtures extends Fixture
             ->setVenue($venue)
             ->setOrganizer($organizer);
 
+        $eventDesign = (new Event())
+            ->setTitle('UX Workshop')
+            ->setSlug('ux-workshop')
+            ->setDescription('Atelier design et experience utilisateur.')
+            ->setCapacity(40)
+            ->setStatus('published')
+            ->setStartsAt(new \DateTimeImmutable('+20 days 14:00'))
+            ->setEndsAt(new \DateTimeImmutable('+20 days 18:00'))
+            ->setRegistrationDeadline(new \DateTimeImmutable('+18 days 14:00'))
+            ->setCategory($categoryDesign)
+            ->setVenue($venueLyon)
+            ->setOrganizer($organizerB);
+
         $manager->persist($category);
+        $manager->persist($categoryDesign);
         $manager->persist($venue);
+        $manager->persist($venueLyon);
         $manager->persist($user);
         $manager->persist($organizer);
         $manager->persist($organizerB);
         $manager->persist($admin);
         $manager->persist($event);
+        $manager->persist($eventDesign);
         $manager->flush();
     }
 
