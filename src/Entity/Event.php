@@ -14,6 +14,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Repository\EventRepository;
+use App\State\CreateEventProcessor;
 use App\State\PublishEventProcessor;
 use App\State\RegisterToEventProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -32,6 +33,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
         new GetCollection(
             normalizationContext: ['groups' => ['event:list']],
             paginationItemsPerPage: 12,
+            description: 'Catalogue public des événements (filtres en query string).',
             parameters: [
                 'title' => new QueryParameter(
                     filter: new PartialSearchFilter(),
@@ -61,7 +63,9 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
         ),
         new Post(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
+            processor: CreateEventProcessor::class,
             security: 'is_granted("ROLE_ORGANIZER")',
+            description: 'Crée un événement brouillon pour l\'organisateur connecté.',
         ),
         new Patch(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],

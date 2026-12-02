@@ -8,6 +8,7 @@ use App\Application\RegisterToEvent;
 use App\Entity\Event;
 use App\Entity\Registration;
 use App\Entity\User;
+use App\Repository\EventRepository;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
@@ -18,6 +19,7 @@ final class RegisterToEventProcessor implements ProcessorInterface
     public function __construct(
         private Security $security,
         private RegisterToEvent $registerToEvent,
+        private EventRepository $events,
     ) {
     }
 
@@ -27,7 +29,11 @@ final class RegisterToEventProcessor implements ProcessorInterface
         array $uriVariables = [],
         array $context = [],
     ): Registration {
-        if (!$data instanceof Event) {
+        $event = $data instanceof Event
+            ? $data
+            : $this->events->find($uriVariables['id'] ?? 0);
+
+        if (!$event instanceof Event) {
             throw new \LogicException('Event expected.');
         }
 
@@ -36,6 +42,6 @@ final class RegisterToEventProcessor implements ProcessorInterface
             throw new \LogicException('Authenticated user expected.');
         }
 
-        return ($this->registerToEvent)($user, $data);
+        return ($this->registerToEvent)($user, $event);
     }
 }

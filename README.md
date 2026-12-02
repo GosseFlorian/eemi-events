@@ -52,14 +52,13 @@ php bin/console doctrine:migrations:migrate --env=test --no-interaction
 php bin/phpunit
 ```
 
-## API REST manuelle
+## API (API Platform)
 
-| Méthode | URL | Auth |
-|---|---|---|
-| `GET` | `/api/events` | non |
-| `GET` | `/api/events?limit=10` | non |
-| `GET` | `/api/events/{id}` | non (404 si draft) |
-| `POST` | `/api/events/{id}/registrations` | session (401 / 201 / 409) |
+- Documentation interactive : `/api/`
+- Export OpenAPI : `php bin/console api:openapi:export --output=openapi.json`
+- JWT : `POST /api/login_check` avec `{"email":"...","password":"..."}` puis `Authorization: Bearer …`
+
+Tests contractuels : `tests/Api/EventApiTest.php` (7 scénarios de l’exercice 07).
 
 ## Checklist partie 9
 
