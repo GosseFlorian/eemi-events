@@ -26,6 +26,11 @@
                     <span>{{ app.user.userIdentifier }}</span>
                     <a href="{{ path('app_logout') }}">Se déconnecter</a>
                 </p>
+            {% else %}
+                <p class="actions account">
+                    <a href="{{ path('app_register') }}">Créer un compte</a>
+                    <a href="{{ path('app_login') }}">Se connecter</a>
+                </p>
             {% endif %}
         </header>
         <main>
