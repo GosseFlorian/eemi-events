@@ -35,6 +35,7 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
+        - { path: ^/api, roles: PUBLIC_ACCESS }
         - { path: ^/organizer, roles: ROLE_ORGANIZER }
         - { path: ^/admin, roles: ROLE_ADMIN }
 

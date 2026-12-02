@@ -4,7 +4,6 @@ namespace App\Entity;
 
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
 use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
-use ApiPlatform\Doctrine\Orm\Filter\FreeTextQueryFilter;
 use ApiPlatform\Doctrine\Orm\Filter\IriFilter;
 use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
@@ -52,20 +51,19 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
                     filter: new SortFilter(),
                     property: 'startsAt',
                 ),
-                'search' => new QueryParameter(
-                    filter: new FreeTextQueryFilter(new PartialSearchFilter()),
-                    properties: ['title', 'description'],
-                ),
             ],
         ),
         new Get(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
+            security: 'object.getStatus() === "published" or is_granted("EVENT_EDIT", object)',
         ),
         new Post(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
+            security: 'is_granted("ROLE_ORGANIZER")',
         ),
         new Patch(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
+            security: 'is_granted("EVENT_EDIT", object)',
         ),
     ],
 )]
@@ -108,7 +106,7 @@ class Event
     private int $capacity = 1;
 
     #[ORM\Column(length: 30)]
-    #[Groups(['event:list', 'event:detail'])]
+    #[Groups(['event:detail'])]
     private string $status = 'draft';
 
     #[ORM\Column]
