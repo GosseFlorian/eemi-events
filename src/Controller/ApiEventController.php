@@ -1,5 +1,18 @@
 <?php
 
+/**
+ * Historique — module Symfony, partie 8 « REST manuel (avant API Platform) ».
+ *
+ * Ce contrôleur exposait GET /api/events, GET /api/events/{id} et
+ * POST /api/events/{id}/registrations en réutilisant RegisterToEvent.
+ *
+ * Désactivé : les mêmes URLs sont gérées par API Platform (#[ApiResource] sur Event).
+ * Pour le réactiver, décommenter la classe ci-dessous et retirer ou restreindre les routes API Platform en conflit.
+ *
+ * @see COURS-PAS-A-PAS-SYMFONY.md#partie-8--rest-manuel-avant-api-platform
+ */
+
+/*
 namespace App\Controller;
 
 use App\Application\RegisterToEvent;
@@ -94,3 +107,4 @@ final class ApiEventController extends AbstractController
         }
     }
 }
+*/
