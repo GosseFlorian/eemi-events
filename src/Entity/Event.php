@@ -2,11 +2,18 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Doctrine\Orm\Filter\FreeTextQueryFilter;
+use ApiPlatform\Doctrine\Orm\Filter\IriFilter;
+use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Repository\EventRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -23,6 +30,33 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
     operations: [
         new GetCollection(
             normalizationContext: ['groups' => ['event:list']],
+            paginationItemsPerPage: 12,
+            parameters: [
+                'title' => new QueryParameter(
+                    filter: new PartialSearchFilter(),
+                    property: 'title',
+                ),
+                'status' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'status',
+                ),
+                'category' => new QueryParameter(
+                    filter: new IriFilter(),
+                    property: 'category',
+                ),
+                'startsAt' => new QueryParameter(
+                    filter: new DateFilter(),
+                    property: 'startsAt',
+                ),
+                'sortDate' => new QueryParameter(
+                    filter: new SortFilter(),
+                    property: 'startsAt',
+                ),
+                'search' => new QueryParameter(
+                    filter: new FreeTextQueryFilter(new PartialSearchFilter()),
+                    properties: ['title', 'description'],
+                ),
+            ],
         ),
         new Get(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
@@ -74,7 +108,7 @@ class Event
     private int $capacity = 1;
 
     #[ORM\Column(length: 30)]
-    #[Groups(['event:detail'])]
+    #[Groups(['event:list', 'event:detail'])]
     private string $status = 'draft';
 
     #[ORM\Column]
