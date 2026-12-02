@@ -21,13 +21,19 @@
     <body>
         <header>
             <a href="{{ path('app_home') }}">EEMI Events</a>
+            {% if app.user %}
+                <p class="account">
+                    <span>{{ app.user.userIdentifier }}</span>
+                    <a href="{{ path('app_logout') }}">Se déconnecter</a>
+                </p>
+            {% endif %}
         </header>
         <main>
             {% for message in app.flashes('success') %}
-                <p>{{ message }}</p>
+                <p class="flash flash-success">{{ message }}</p>
             {% endfor %}
             {% for message in app.flashes('error') %}
-                <p>{{ message }}</p>
+                <p class="flash flash-error">{{ message }}</p>
             {% endfor %}
             {% block body %}{% endblock %}
         </main>

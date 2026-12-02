@@ -28,7 +28,8 @@ final class EventController extends AbstractController
     #[Route('/events', name: 'app_event_index', methods: ['GET'])]
     public function index(Request $request, CategoryRepository $categories): Response
     {
-        $categoryId = $request->query->getInt('category') ?: null;
+        $categoryRaw = $request->query->getString('category');
+        $categoryId = ctype_digit($categoryRaw) ? (int) $categoryRaw : null;
         $city = trim($request->query->getString('city'));
         $fromRaw = $request->query->getString('from');
         $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', $fromRaw) === 1

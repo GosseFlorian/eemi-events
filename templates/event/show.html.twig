@@ -18,7 +18,7 @@
             <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ event.id) }}">
             <button type="submit">Annuler mon inscription</button>
         </form>
-    {% elseif not registration %}
+    {% else %}
         <form method="post" action="{{ path('app_event_register', { id: event.id }) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('register' ~ event.id) }}">
             <button type="submit">S'inscrire</button>

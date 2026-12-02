@@ -41,10 +41,15 @@ final class RegisterToEvent
                         );
                     }
 
-                    if ($this->registrations->existsFor($user, $lockedEvent)) {
-                        throw new AlreadyRegistered(
-                            'Vous êtes déjà inscrit.'
-                        );
+                    $existing = $this->registrations->findFor($user, $lockedEvent);
+                    if ($existing instanceof Registration) {
+                        if ($existing->getStatus() !== 'cancelled') {
+                            throw new AlreadyRegistered(
+                                'Vous êtes déjà inscrit.'
+                            );
+                        }
+
+                        return $existing->confirm();
                     }
 
                     $registration = new Registration(

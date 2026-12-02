@@ -1,3 +1,108 @@
 body {
-    background-color: skyblue;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: #1c2430;
+    background: #f4f6f8;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    background: #fff;
+    border-bottom: 1px solid #d8dee6;
+}
+
+header > a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+}
+
+main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+}
+
+h1 {
+    margin: 0 0 0.75rem;
+    font-size: 1.6rem;
+}
+
+a {
+    color: #1f4b99;
+}
+
+.actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+button,
+.actions a,
+.account a {
+    display: inline-block;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid #1f4b99;
+    border-radius: 6px;
+    background: #1f4b99;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+label,
+.form-row {
+    display: block;
+    margin-bottom: 0.85rem;
+}
+
+input,
+select,
+textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0.25rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #d8dee6;
+    border-radius: 6px;
+    background: #fff;
+}
+
+article {
+    margin-top: 0.75rem;
+    padding: 0.9rem 1rem;
+    background: #fff;
+    border: 1px solid #d8dee6;
+    border-radius: 8px;
+}
+
+article h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.15rem;
+}
+
+.flash {
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+}
+
+.flash-success {
+    background: #e5f6ea;
+}
+
+.flash-error {
+    background: #fde8e6;
 }

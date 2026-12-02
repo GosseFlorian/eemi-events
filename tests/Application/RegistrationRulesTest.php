@@ -83,6 +83,20 @@ final class RegistrationRulesTest extends KernelTestCase
         self::assertNotNull($registration->getCancelledAt());
     }
 
+    public function testUserCanRegisterAgainAfterCancel(): void
+    {
+        [$user, $event] = $this->persistPublishedEvent();
+        $registration = ($this->registerToEvent)($user, $event);
+        ($this->cancelRegistration)($user, $event);
+
+        $again = ($this->registerToEvent)($user, $event);
+        $this->entityManager->refresh($registration);
+
+        self::assertSame($registration->getId(), $again->getId());
+        self::assertSame('confirmed', $registration->getStatus());
+        self::assertNull($registration->getCancelledAt());
+    }
+
     /**
      * @param array{
      *     capacity?: int,

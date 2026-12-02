@@ -14,4 +14,13 @@ final class EventControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('h1');
     }
+
+    public function testEventListAllCategoriesIsSuccessful(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/events?category=');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('h1');
+    }
 }
