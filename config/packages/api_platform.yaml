@@ -1,6 +1,6 @@
 api_platform:
     title: EEMI Event API
-    description: API de la platforme EEMI Events
+    description: API de la plateforme EEMI Events
     version: 1.0.0
     defaults:
         stateless: true
