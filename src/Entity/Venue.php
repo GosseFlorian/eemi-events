@@ -12,8 +12,10 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\Ignore;
 
 #[ApiResource(
+    normalizationContext: ['groups' => ['venue:read']],
     operations: [
         new GetCollection(),
         new Get(),
@@ -28,14 +30,15 @@ class Venue
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['venue:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 150)]
-    #[Groups(['event:read'])]
+    #[Groups(['venue:read'])]
     private string $name = '';
 
     #[ORM\Column(length: 100)]
-    #[Groups(['event:read'])]
+    #[Groups(['venue:read'])]
     private string $city = '';
 
     /**
@@ -86,6 +89,7 @@ class Venue
     /**
      * @return Collection<int, Event>
      */
+    #[Ignore]
     public function getEvents(): Collection
     {
         return $this->events;

@@ -8,3 +8,7 @@ api_platform:
             vary: ["Content-Type", "Authorization", "Origin"]
     patch_formats:
         json: ["application/merge-patch+json"]
+    error_formats:
+        jsonproblem:
+            mime_types:
+                - application/problem+json

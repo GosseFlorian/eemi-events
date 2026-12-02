@@ -13,16 +13,27 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ApiResource(
+    normalizationContext: ['groups' => ['event:detail']],
+    denormalizationContext: ['groups' => ['event:write']],
     operations: [
-        new GetCollection(),
-        new Get(),
-        new Post(),
-        new Patch(),
-    ]
+        new GetCollection(
+            normalizationContext: ['groups' => ['event:list']],
+        ),
+        new Get(
+            normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
+        ),
+        new Post(
+            normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
+        ),
+        new Patch(
+            normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
+        ),
+    ],
 )]
 #[ORM\Entity(repositoryClass: EventRepository::class)]
 #[ORM\Table(name: 'event')]
@@ -31,13 +42,13 @@ class Event
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['event:read'])]
+    #[Groups(['event:list', 'event:detail'])]
     private ?int $id = null;
 
     #[Assert\NotBlank]
     #[Assert\Length(min: 3, max: 150)]
     #[ORM\Column(length: 150)]
-    #[Groups(['event:read'])]
+    #[Groups(['event:list', 'event:detail', 'event:write'])]
     private string $title = '';
 
     #[ORM\Column(length: 180, unique: true)]
@@ -46,20 +57,24 @@ class Event
     #[Assert\NotBlank]
     #[Assert\Length(min: 20)]
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['event:detail', 'event:write'])]
     private string $description = '';
 
     #[ORM\Column]
-    #[Groups(['event:read'])]
+    #[Groups(['event:list', 'event:detail', 'event:write'])]
     private \DateTimeImmutable $startsAt;
 
     #[ORM\Column]
+    #[Groups(['event:detail', 'event:write'])]
     private \DateTimeImmutable $endsAt;
 
     #[Assert\Positive]
     #[ORM\Column]
+    #[Groups(['event:detail', 'event:write'])]
     private int $capacity = 1;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['event:detail'])]
     private string $status = 'draft';
 
     #[ORM\Column]
@@ -67,15 +82,17 @@ class Event
 
     #[Assert\NotNull]
     #[ORM\Column]
+    #[Groups(['event:detail', 'event:write'])]
     private \DateTimeImmutable $registrationDeadline;
 
     #[ORM\ManyToOne(inversedBy: 'events')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['event:detail', 'event:write'])]
     private ?Category $category = null;
 
     #[ORM\ManyToOne(inversedBy: 'events')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['event:read'])]
+    #[Groups(['event:detail', 'event:write'])]
     private ?Venue $venue = null;
 
     #[ORM\ManyToOne(inversedBy: 'organizedEvents')]
@@ -264,6 +281,7 @@ class Event
         return $this;
     }
 
+    #[Ignore]
     public function hasAvailableSeats(): bool
     {
         $confirmed = $this->registrations->filter(
@@ -273,11 +291,13 @@ class Event
         return $confirmed->count() < $this->capacity;
     }
 
+    #[Ignore]
     public function isPast(): bool
     {
         return $this->startsAt <= new \DateTimeImmutable();
     }
 
+    #[Ignore]
     public function isRegistrationOpen(): bool
     {
         return $this->status === 'published'
@@ -288,6 +308,7 @@ class Event
     /**
      * @return Collection<int, Registration>
      */
+    #[Ignore]
     public function getRegistrations(): Collection
     {
         return $this->registrations;

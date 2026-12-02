@@ -11,8 +11,11 @@ use App\Repository\CategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\Ignore;
 
 #[ApiResource(
+    normalizationContext: ['groups' => ['category:read']],
     operations: [
         new GetCollection(),
         new Get(),
@@ -27,9 +30,11 @@ class Category
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['category:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 100, unique: true)]
+    #[Groups(['category:read'])]
     private string $name = '';
 
     /**
@@ -68,6 +73,7 @@ class Category
     /**
      * @return Collection<int, Event>
      */
+    #[Ignore]
     public function getEvents(): Collection
     {
         return $this->events;
