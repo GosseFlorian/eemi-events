@@ -14,6 +14,8 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Repository\EventRepository;
+use App\State\PublishEventProcessor;
+use App\State\RegisterToEventProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -64,6 +66,24 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
         new Patch(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
             security: 'is_granted("EVENT_EDIT", object)',
+        ),
+        new Post(
+            uriTemplate: '/events/{id}/register',
+            read: true,
+            deserialize: false,
+            processor: RegisterToEventProcessor::class,
+            security: "is_granted('ROLE_USER')",
+            normalizationContext: ['groups' => ['registration:read']],
+            description: 'Inscrit l\'utilisateur connecté à un événement publié.',
+        ),
+        new Post(
+            uriTemplate: '/events/{id}/publish',
+            read: true,
+            deserialize: false,
+            processor: PublishEventProcessor::class,
+            security: 'is_granted("EVENT_PUBLISH", object)',
+            normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
+            description: 'Publie un événement (organisateur propriétaire ou admin).',
         ),
     ],
 )]

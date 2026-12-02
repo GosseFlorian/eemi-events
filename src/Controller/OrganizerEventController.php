@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Application\PublishEvent;
 use App\Entity\Event;
 use App\Form\EventType;
 use App\Security\EventVoter;
@@ -103,7 +104,7 @@ final class OrganizerEventController extends AbstractController
     public function publish(
         Request $request,
         Event $event,
-        EntityManagerInterface $entityManager
+        PublishEvent $publishEvent,
     ): Response {
         $this->denyAccessUnlessGranted(EventVoter::PUBLISH, $event);
 
@@ -111,8 +112,7 @@ final class OrganizerEventController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $event->setStatus('published');
-        $entityManager->flush();
+        $publishEvent($event);
         $this->logger->info('Event published', ['eventId' => $event->getId()]);
         $this->addFlash('success', 'Événement publié.');
 

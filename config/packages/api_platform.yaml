@@ -13,3 +13,7 @@ api_platform:
         jsonproblem:
             mime_types:
                 - application/problem+json
+    exception_to_status:
+        App\Exception\AlreadyRegistered: 409
+        App\Exception\EventRegistrationClosed: 422
+        App\Exception\EventNotPublishable: 422
