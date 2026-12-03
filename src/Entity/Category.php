@@ -15,9 +15,13 @@ use Symfony\Component\Serializer\Attribute\Ignore;
 #[ApiResource(
     normalizationContext: ['groups' => ['category:read']],
     operations: [
-        new GetCollection(),
-        new Get(),
-    ]
+        new GetCollection(
+            description: 'Liste des catégories.',
+        ),
+        new Get(
+            description: 'Détail catégorie.',
+        ),
+    ],
 )]
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
 #[ORM\Table(name: 'category')]

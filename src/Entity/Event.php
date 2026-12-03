@@ -36,49 +36,57 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
         new GetCollection(
             normalizationContext: ['groups' => ['event:list']],
             paginationItemsPerPage: 12,
-            description: 'Catalogue public des événements (filtres en query string).',
+            description: 'Liste paginée (les brouillons sont exclus pour les utilisateurs non admin).',
             parameters: [
                 'title' => new QueryParameter(
                     filter: new PartialSearchFilter(),
                     property: 'title',
+                    description: 'Recherche partielle sur le titre.',
                 ),
                 'status' => new QueryParameter(
                     filter: new ExactFilter(),
                     property: 'status',
+                    description: 'Filtre exact (ex. published).',
                 ),
                 'category' => new QueryParameter(
                     filter: new IriFilter(),
                     property: 'category',
+                    description: 'IRI d\'une catégorie (/api/categories/{id}).',
                 ),
                 'startsAt' => new QueryParameter(
                     filter: new DateFilter(),
                     property: 'startsAt',
+                    description: 'Filtre sur la date de début.',
                 ),
                 'sortDate' => new QueryParameter(
                     filter: new SortFilter(),
                     property: 'startsAt',
+                    description: 'Tri sur startsAt (ex. asc, desc).',
                 ),
                 'search' => new QueryParameter(
                     filter: new FreeTextQueryFilter(
                         new PartialSearchFilter(),
                     ),
                     properties: ['title', 'description'],
+                    description: 'Recherche dans le titre et la description.',
                 ),
             ],
         ),
         new Get(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
             security: 'object.getStatus() === "published" or is_granted("EVENT_EDIT", object)',
+            description: 'Événement publié accessible sans auth (brouillon : propriétaire ou admin).',
         ),
         new Post(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
             processor: CreateEventProcessor::class,
             security: 'is_granted("ROLE_ORGANIZER")',
-            description: 'Crée un événement brouillon pour l\'organisateur connecté.',
+            description: 'Crée un brouillon (organisateur connecté).',
         ),
         new Patch(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
             security: 'is_granted("EVENT_EDIT", object)',
+            description: 'Le statut published se fait via POST .../publish.',
         ),
         new Post(
             uriTemplate: '/events/{id}/register',
@@ -88,7 +96,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
             output: RegistrationView::class,
             normalizationContext: ['groups' => ['registration:output']],
             security: "is_granted('ROLE_USER')",
-            description: 'Inscrit l\'utilisateur connecté à un événement publié.',
+            description: 'Sans corps. JWT requis. Réponses : 201, 401, 409 (déjà inscrit), 422 (inscriptions fermées).',
         ),
         new Post(
             uriTemplate: '/events/{id}/cancel',
@@ -98,7 +106,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
             output: RegistrationView::class,
             normalizationContext: ['groups' => ['registration:output']],
             security: "is_granted('ROLE_USER')",
-            description: 'Annule l\'inscription de l\'utilisateur connecté à cet événement.',
+            description: 'Sans corps. JWT requis. Réponses : 200, 403 (pas votre inscription), 422 (annulation impossible).',
         ),
         new Post(
             uriTemplate: '/events/{id}/publish',
@@ -107,7 +115,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
             processor: PublishEventProcessor::class,
             security: 'is_granted("EVENT_PUBLISH", object)',
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
-            description: 'Publie un événement (organisateur propriétaire ou admin).',
+            description: 'Sans corps. EVENT_PUBLISH (propriétaire ou admin). 422 si événement invalide ou passé.',
         ),
     ],
 )]

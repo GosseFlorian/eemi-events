@@ -15,9 +15,13 @@ use Symfony\Component\Serializer\Attribute\Ignore;
 #[ApiResource(
     normalizationContext: ['groups' => ['venue:read']],
     operations: [
-        new GetCollection(),
-        new Get(),
-    ]
+        new GetCollection(
+            description: 'Liste des lieux.',
+        ),
+        new Get(
+            description: 'Détail lieu.',
+        ),
+    ],
 )]
 #[ORM\Entity(repositoryClass: VenueRepository::class)]
 #[ORM\Table(name: 'venue')]
