@@ -114,6 +114,24 @@ Tests API contractuels :
 - `tests/Api/EventApiTest.php` (exercice 07)
 - `tests/Api/EventApiContractTest.php` (sécurité, JWT, publish, search, etc.)
 
+## Qualité API (cours § 9)
+
+| Sujet | Implémentation |
+|---|---|
+| N+1 | Liste : `event:list` sans embed + `forceEager: false` sur la collection ; détail : `EventRelationEagerExtension` (join `category` + `venue`) |
+| Mesure (§ 9.2) | `tests/Api/EventApiPerformanceTest.php` (profiler Doctrine) ; en prod, vérifier aussi volume JSON, pagination, et questions § 9.2 (dont index / filtres — sans les coder ici) |
+
+Commandes utiles avant prod :
+
+```bash
+php bin/console debug:router
+php bin/console debug:config api_platform
+php bin/console api:openapi:export --output=openapi.json
+php bin/phpunit
+```
+
+Debug challenge (§ 9.6) : voir `exercices/09-debug-challenge/README.md`.
+
 ## Checklist livrable API (cours § 9.7)
 
 - [x] Opérations explicites (pas de DELETE public)
@@ -130,6 +148,7 @@ Tests API contractuels :
 - [x] Tests API verts sur base reproductible (fixtures)
 - [x] README : install, `.env`, JWT, fixtures, tests
 - [x] API consommable sans Twig (JSON-LD + JWT)
+- [x] N+1 maîtrisé sur le catalogue (`forceEager: false` + join ciblé au détail)
 
 ## Checklist site Symfony
 

@@ -35,6 +35,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
     denormalizationContext: ['groups' => ['event:write']],
     operations: [
         new GetCollection(
+            forceEager: false,
             normalizationContext: ['groups' => ['event:list']],
             paginationItemsPerPage: 12,
             description: 'Liste paginée (les brouillons sont exclus pour les utilisateurs non admin).',
