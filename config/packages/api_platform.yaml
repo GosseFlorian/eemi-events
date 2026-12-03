@@ -17,3 +17,5 @@ api_platform:
         App\Exception\AlreadyRegistered: 409
         App\Exception\EventRegistrationClosed: 422
         App\Exception\EventNotPublishable: 422
+        App\Exception\NotYourRegistration: 403
+        App\Exception\CancellationClosed: 422

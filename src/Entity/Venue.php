@@ -5,8 +5,6 @@ namespace App\Entity;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\Patch;
-use ApiPlatform\Metadata\Post;
 use App\Repository\VenueRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -19,8 +17,6 @@ use Symfony\Component\Serializer\Attribute\Ignore;
     operations: [
         new GetCollection(),
         new Get(),
-        new Post(),
-        new Patch(),
     ]
 )]
 #[ORM\Entity(repositoryClass: VenueRepository::class)]

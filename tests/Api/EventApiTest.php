@@ -79,7 +79,10 @@ final class EventApiTest extends ApiTestCase
         ]);
 
         self::assertResponseIsSuccessful();
-        self::assertSame('confirmed', $response->toArray()['status']);
+        $body = $response->toArray();
+        self::assertSame('confirmed', $body['status']);
+        self::assertArrayHasKey('eventId', $body);
+        self::assertArrayHasKey('eventTitle', $body);
     }
 
     public function testDoubleRegistrationIsRejectedWith409(): void

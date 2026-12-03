@@ -2,8 +2,10 @@
 
 namespace App\Controller;
 
+use App\Application\CreateEvent;
 use App\Application\PublishEvent;
 use App\Entity\Event;
+use App\Entity\User;
 use App\Form\EventType;
 use App\Security\EventVoter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -12,7 +14,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\String\Slugger\AsciiSlugger;
 
 final class OrganizerEventController extends AbstractController
 {
@@ -30,17 +31,20 @@ final class OrganizerEventController extends AbstractController
     #[Route('/organizer/events/new', name: 'app_event_new')]
     public function new(
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        CreateEvent $createEvent,
     ): Response {
         $event = new Event();
         $form = $this->createForm(EventType::class, $event);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $event->setOrganizer($this->getUser());
-            $event->setSlug(
-                (new AsciiSlugger())->slug($event->getTitle())->lower()->toString()
-            );
+            $user = $this->getUser();
+            if (!$user instanceof User) {
+                throw $this->createAccessDeniedException();
+            }
+
+            $createEvent($event, $user);
             $entityManager->persist($event);
             $entityManager->flush();
             $this->addFlash('success', 'Événement créé.');

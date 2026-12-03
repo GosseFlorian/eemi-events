@@ -5,14 +5,14 @@ namespace App\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Application\RegisterToEvent;
+use App\ApiResource\RegistrationView;
 use App\Entity\Event;
-use App\Entity\Registration;
 use App\Entity\User;
 use App\Repository\EventRepository;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
- * @implements ProcessorInterface<Event, Registration>
+ * @implements ProcessorInterface<Event, RegistrationView>
  */
 final class RegisterToEventProcessor implements ProcessorInterface
 {
@@ -28,7 +28,7 @@ final class RegisterToEventProcessor implements ProcessorInterface
         Operation $operation,
         array $uriVariables = [],
         array $context = [],
-    ): Registration {
+    ): RegistrationView {
         $event = $data instanceof Event
             ? $data
             : $this->events->find($uriVariables['id'] ?? 0);
@@ -42,6 +42,8 @@ final class RegisterToEventProcessor implements ProcessorInterface
             throw new \LogicException('Authenticated user expected.');
         }
 
-        return ($this->registerToEvent)($user, $event);
+        $registration = ($this->registerToEvent)($user, $event);
+
+        return RegistrationView::fromEntity($registration);
     }
 }

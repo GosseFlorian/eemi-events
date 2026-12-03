@@ -4,9 +4,11 @@ namespace App\Entity;
 
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
 use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Doctrine\Orm\Filter\FreeTextQueryFilter;
 use ApiPlatform\Doctrine\Orm\Filter\IriFilter;
 use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
+use App\ApiResource\RegistrationView;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Get;
@@ -14,6 +16,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Repository\EventRepository;
+use App\State\CancelRegistrationProcessor;
 use App\State\CreateEventProcessor;
 use App\State\PublishEventProcessor;
 use App\State\RegisterToEventProcessor;
@@ -55,6 +58,12 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
                     filter: new SortFilter(),
                     property: 'startsAt',
                 ),
+                'search' => new QueryParameter(
+                    filter: new FreeTextQueryFilter(
+                        new PartialSearchFilter(),
+                    ),
+                    properties: ['title', 'description'],
+                ),
             ],
         ),
         new Get(
@@ -76,9 +85,20 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
             read: true,
             deserialize: false,
             processor: RegisterToEventProcessor::class,
+            output: RegistrationView::class,
+            normalizationContext: ['groups' => ['registration:output']],
             security: "is_granted('ROLE_USER')",
-            normalizationContext: ['groups' => ['registration:read']],
             description: 'Inscrit l\'utilisateur connecté à un événement publié.',
+        ),
+        new Post(
+            uriTemplate: '/events/{id}/cancel',
+            read: true,
+            deserialize: false,
+            processor: CancelRegistrationProcessor::class,
+            output: RegistrationView::class,
+            normalizationContext: ['groups' => ['registration:output']],
+            security: "is_granted('ROLE_USER')",
+            description: 'Annule l\'inscription de l\'utilisateur connecté à cet événement.',
         ),
         new Post(
             uriTemplate: '/events/{id}/publish',
