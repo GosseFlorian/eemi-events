@@ -2,16 +2,20 @@
 
 namespace App\State;
 
+use ApiPlatform\Metadata\IriConverterInterface;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use App\ApiResource\CreateEventInput;
 use App\Application\CreateEvent;
+use App\Entity\Category;
 use App\Entity\Event;
 use App\Entity\User;
+use App\Entity\Venue;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * @implements ProcessorInterface<Event, Event>
+ * @implements ProcessorInterface<CreateEventInput, Event>
  */
 final class CreateEventProcessor implements ProcessorInterface
 {
@@ -20,6 +24,7 @@ final class CreateEventProcessor implements ProcessorInterface
         private ProcessorInterface $persistProcessor,
         private Security $security,
         private CreateEvent $createEvent,
+        private IriConverterInterface $iriConverter,
     ) {
     }
 
@@ -29,8 +34,8 @@ final class CreateEventProcessor implements ProcessorInterface
         array $uriVariables = [],
         array $context = [],
     ): Event {
-        if (!$data instanceof Event) {
-            throw new \LogicException('Event expected.');
+        if (!$data instanceof CreateEventInput) {
+            throw new \LogicException('CreateEventInput expected.');
         }
 
         $user = $this->security->getUser();
@@ -38,9 +43,25 @@ final class CreateEventProcessor implements ProcessorInterface
             throw new \LogicException('Organizer expected.');
         }
 
-        ($this->createEvent)($data, $user);
+        $category = $this->iriConverter->getResourceFromIri($data->category);
+        $venue = $this->iriConverter->getResourceFromIri($data->venue);
+        if (!$category instanceof Category || !$venue instanceof Venue) {
+            throw new \LogicException('Category and venue IRIs expected.');
+        }
+
+        $event = (new Event())
+            ->setTitle($data->title)
+            ->setDescription($data->description)
+            ->setStartsAt(new \DateTimeImmutable($data->startsAt))
+            ->setEndsAt(new \DateTimeImmutable($data->endsAt))
+            ->setCapacity($data->capacity)
+            ->setRegistrationDeadline(new \DateTimeImmutable($data->registrationDeadline))
+            ->setCategory($category)
+            ->setVenue($venue);
+
+        ($this->createEvent)($event, $user);
 
         /** @var Event */
-        return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+        return $this->persistProcessor->process($event, $operation, $uriVariables, $context);
     }
 }

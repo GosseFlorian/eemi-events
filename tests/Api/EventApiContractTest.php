@@ -67,22 +67,20 @@ final class EventApiContractTest extends ApiTestCase
 
     public function testAnonymousCannotReadDraftEvent(): void
     {
-        $client = static::createClient();
-        $organizerToken = $this->obtainToken($client, 'organizer@eemi-events.test', 'password');
-        $draftIri = $this->createDraftEvent($client, $organizerToken, 'Secret Draft');
+        $draftIri = $this->findIriBy(Event::class, ['slug' => 'draft-organizer-a']);
+        self::assertNotNull($draftIri);
 
         $response = static::createClient()->request('GET', $draftIri);
 
-        self::assertGreaterThanOrEqual(400, $response->getStatusCode());
-        self::assertLessThan(500, $response->getStatusCode());
+        self::assertSame(401, $response->getStatusCode());
     }
 
     public function testOtherOrganizerCannotPatchDraftEvent(): void
     {
         $client = static::createClient();
-        $organizerToken = $this->obtainToken($client, 'organizer@eemi-events.test', 'password');
         $otherToken = $this->obtainToken($client, 'organizer-b@eemi-events.test', 'password');
-        $draftIri = $this->createDraftEvent($client, $organizerToken, 'Patch Target');
+        $draftIri = $this->findIriBy(Event::class, ['slug' => 'draft-organizer-a']);
+        self::assertNotNull($draftIri);
 
         $response = $client->request('PATCH', $draftIri, [
             'headers' => [
@@ -136,7 +134,8 @@ final class EventApiContractTest extends ApiTestCase
         $client = static::createClient();
         $ownerToken = $this->obtainToken($client, 'organizer@eemi-events.test', 'password');
         $otherToken = $this->obtainToken($client, 'organizer-b@eemi-events.test', 'password');
-        $draftIri = $this->createDraftEvent($client, $ownerToken, 'Owner only publish');
+        $draftIri = $this->findIriBy(Event::class, ['slug' => 'draft-organizer-a']);
+        self::assertNotNull($draftIri);
 
         $response = $client->request('POST', $draftIri.'/publish', [
             'headers' => ['Authorization' => 'Bearer '.$otherToken],

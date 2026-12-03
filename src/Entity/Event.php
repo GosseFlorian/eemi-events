@@ -16,6 +16,7 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Repository\EventRepository;
+use App\ApiResource\CreateEventInput;
 use App\State\CancelRegistrationProcessor;
 use App\State\CreateEventProcessor;
 use App\State\PublishEventProcessor;
@@ -75,9 +76,11 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
         new Get(
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
             security: 'object.getStatus() === "published" or is_granted("EVENT_EDIT", object)',
-            description: 'Événement publié accessible sans auth (brouillon : propriétaire ou admin).',
+            description: 'Publié : lecture anonyme. Brouillon : propriétaire ou admin (sinon 403).',
         ),
         new Post(
+            input: CreateEventInput::class,
+            denormalizationContext: ['groups' => ['event:create']],
             normalizationContext: ['groups' => ['event:detail', 'venue:read', 'category:read']],
             processor: CreateEventProcessor::class,
             security: 'is_granted("ROLE_ORGANIZER")',
