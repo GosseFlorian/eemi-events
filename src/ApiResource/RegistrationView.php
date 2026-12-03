@@ -10,7 +10,7 @@ use App\State\MyRegistrationsProvider;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 /**
- * Read model inscription : liste /me/registrations et sortie register|cancel (§ 5.8–6.2).
+ * Read model inscription.
  */
 #[ApiResource(
     operations: [
