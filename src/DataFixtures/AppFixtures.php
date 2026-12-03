@@ -137,6 +137,31 @@ class AppFixtures extends Fixture
                 ->setOrganizer($organizerB),
         ];
 
+        $categories = [$categoryTech, $categoryDesign, $categoryBusiness];
+        $venues = [$venueParis, $venueLyon, $venueOnline];
+        $organizers = [$organizer, $organizerB];
+
+        for ($i = 1; $i <= 12; ++$i) {
+            $dayOffset = 5 + $i * 4;
+            $start = new \DateTimeImmutable("+{$dayOffset} days 18:00");
+
+            $events[] = (new Event())
+                ->setTitle(sprintf('Meetup EEMI #%02d', $i))
+                ->setSlug(sprintf('meetup-eemi-%02d', $i))
+                ->setDescription(sprintf(
+                    'Session publique numéro %d du catalogue EEMI (fixtures) pour tester la pagination et les filtres du site.',
+                    $i,
+                ))
+                ->setCapacity(20 + ($i % 5) * 10)
+                ->setStatus('published')
+                ->setStartsAt($start)
+                ->setEndsAt($start->modify('+2 hours'))
+                ->setRegistrationDeadline($start->modify('-1 day'))
+                ->setCategory($categories[$i % 3])
+                ->setVenue($venues[$i % 3])
+                ->setOrganizer($organizers[$i % 2]);
+        }
+
         foreach ([$categoryTech, $categoryDesign, $categoryBusiness, $venueParis, $venueLyon, $venueOnline] as $entity) {
             $manager->persist($entity);
         }

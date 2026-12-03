@@ -5,7 +5,7 @@
 {% block body %}
     <h1>Événements</h1>
 
-    <form method="get">
+    <form method="get" class="filters-panel">
         <label>
             Ville
             <input type="text" name="city" value="{{ filters.city }}">
@@ -28,13 +28,51 @@
         <button type="submit">Filtrer</button>
     </form>
 
-    {% for event in events %}
-        <article>
-            <h2>{{ event.title }}</h2>
-            <p>{{ event.startsAt|date('d/m/Y H:i') }}</p>
-            <a href="{{ path('app_event_show', { slug: event.slug }) }}">Voir</a>
-        </article>
-    {% else %}
-        <p>Aucun événement.</p>
-    {% endfor %}
+    {% if totalEvents > 0 %}
+        <p class="list-summary">{{ totalEvents }} événement{{ totalEvents > 1 ? 's' : '' }} — page {{ page }} / {{ totalPages }}</p>
+    {% endif %}
+
+    <ul class="event-list">
+        {% for event in events %}
+            <li class="event-card">
+                <div class="event-card__header">
+                    <h2 class="event-card__title">
+                        <a href="{{ path('app_event_show', { slug: event.slug }) }}">{{ event.title }}</a>
+                    </h2>
+                    <p class="event-card__meta">
+                        <span class="chip">{{ event.category.name }}</span>
+                        <span class="chip chip--muted">{{ event.venue.city }}</span>
+                    </p>
+                </div>
+                <p class="event-card__date">
+                    <time datetime="{{ event.startsAt|date('c') }}">{{ event.startsAt|date('d/m/Y H:i') }}</time>
+                    <span class="event-card__venue">{{ event.venue.name }}</span>
+                </p>
+                <a class="event-card__link" href="{{ path('app_event_show', { slug: event.slug }) }}">Voir le détail</a>
+            </li>
+        {% else %}
+            <li class="event-card event-card--empty">Aucun événement ne correspond à ces critères.</li>
+        {% endfor %}
+    </ul>
+
+    {% if totalPages > 1 %}
+        <nav class="pagination" aria-label="Pagination des événements">
+            {% set paginationQuery = {
+                city: filters.city,
+                category: filters.category ?: '',
+                from: filters.from,
+            } %}
+            {% if page > 1 %}
+                <a href="{{ path('app_event_index', paginationQuery|merge({ page: page - 1 })) }}">← Précédent</a>
+            {% else %}
+                <span class="pagination__disabled">← Précédent</span>
+            {% endif %}
+            <span class="pagination__current">Page {{ page }} sur {{ totalPages }}</span>
+            {% if page < totalPages %}
+                <a href="{{ path('app_event_index', paginationQuery|merge({ page: page + 1 })) }}">Suivant →</a>
+            {% else %}
+                <span class="pagination__disabled">Suivant →</span>
+            {% endif %}
+        </nav>
+    {% endif %}
 {% endblock %}

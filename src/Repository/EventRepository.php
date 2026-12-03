@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Event;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -20,20 +21,56 @@ class EventRepository extends ServiceEntityRepository
      * @return Event[]
      */
     public function findUpcomingPublished(
-        int $limit = 20,
         ?int $categoryId = null,
         ?string $city = null,
         ?\DateTimeImmutable $from = null,
+        int $page = 1,
+        int $perPage = 5,
     ): array {
-        $qb = $this->createQueryBuilder('e')
-            ->innerJoin('e.venue', 'v')->addSelect('v')
-            ->innerJoin('e.category', 'c')->addSelect('c')
+        $page = max(1, $page);
+
+        return $this
+            ->createUpcomingPublishedQueryBuilder($categoryId, $city, $from, true)
+            ->orderBy('e.startsAt', 'ASC')
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countUpcomingPublished(
+        ?int $categoryId = null,
+        ?string $city = null,
+        ?\DateTimeImmutable $from = null,
+    ): int {
+        return (int) $this
+            ->createUpcomingPublishedQueryBuilder($categoryId, $city, $from, false)
+            ->select('COUNT(e.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    private function createUpcomingPublishedQueryBuilder(
+        ?int $categoryId,
+        ?string $city,
+        ?\DateTimeImmutable $from,
+        bool $fetchAssociations,
+    ): QueryBuilder {
+        $qb = $this->createQueryBuilder('e');
+
+        if ($fetchAssociations) {
+            $qb->innerJoin('e.venue', 'v')->addSelect('v')
+                ->innerJoin('e.category', 'c')->addSelect('c');
+        } else {
+            $qb->innerJoin('e.venue', 'v')
+                ->innerJoin('e.category', 'c');
+        }
+
+        $qb
             ->andWhere('e.status = :status')
             ->andWhere('e.startsAt >= :now')
             ->setParameter('status', 'published')
-            ->setParameter('now', new \DateTimeImmutable())
-            ->orderBy('e.startsAt', 'ASC')
-            ->setMaxResults($limit);
+            ->setParameter('now', new \DateTimeImmutable());
 
         if ($categoryId !== null) {
             $qb->andWhere('c.id = :categoryId')
@@ -50,6 +87,6 @@ class EventRepository extends ServiceEntityRepository
                 ->setParameter('from', $from);
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 }
