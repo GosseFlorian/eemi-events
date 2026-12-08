@@ -9,6 +9,7 @@ use App\Entity\Venue;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class ApiEventControllerTest extends WebTestCase
 {
@@ -70,9 +71,8 @@ final class ApiEventControllerTest extends WebTestCase
     public function testRegisterReturns201(): void
     {
         [$user, $event] = $this->persistPublishedEvent();
-        $this->client->loginUser($user);
 
-        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
 
         self::assertResponseStatusCodeSame(201);
         $payload = $this->jsonPayload();
@@ -92,12 +92,11 @@ final class ApiEventControllerTest extends WebTestCase
     public function testRegisterTwiceReturns409(): void
     {
         [$user, $event] = $this->persistPublishedEvent();
-        $this->client->loginUser($user);
 
-        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
         self::assertResponseStatusCodeSame(201);
 
-        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
 
         self::assertResponseStatusCodeSame(409);
     }
@@ -105,9 +104,8 @@ final class ApiEventControllerTest extends WebTestCase
     public function testRegisterToDraftReturns404(): void
     {
         [$user, $event] = $this->persistPublishedEvent(['status' => 'draft']);
-        $this->client->loginUser($user);
 
-        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -130,12 +128,11 @@ final class ApiEventControllerTest extends WebTestCase
     public function testCancelReturns200(): void
     {
         [$user, $event] = $this->persistPublishedEvent();
-        $this->client->loginUser($user);
 
-        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
         self::assertResponseStatusCodeSame(201);
 
-        $this->client->request('POST', '/api/events/'.$event->getId().'/cancel');
+        $this->apiPost('/api/events/'.$event->getId().'/cancel', $user);
 
         self::assertResponseStatusCodeSame(200);
         $payload = $this->jsonPayload();
@@ -154,16 +151,58 @@ final class ApiEventControllerTest extends WebTestCase
 
     public function testCancelWithoutRegistrationReturns403(): void
     {
-        [$user, $event] = $this->persistPublishedEvent();
+        [, $event] = $this->persistPublishedEvent();
         $other = $this->user('other-'.bin2hex(random_bytes(4)).'@eemi-events.test');
+        $this->hashPassword($other);
         $this->entityManager->persist($other);
         $this->entityManager->flush();
 
-        $this->client->loginUser($other);
-
-        $this->client->request('POST', '/api/events/'.$event->getId().'/cancel');
+        $this->apiPost('/api/events/'.$event->getId().'/cancel', $other);
 
         self::assertResponseStatusCodeSame(403);
+    }
+
+    private function apiPost(string $uri, User $user, string $password = 'password'): void
+    {
+        $token = $this->obtainToken($user->getEmail(), $password);
+
+        $this->client->request('POST', $uri, server: [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
+        ]);
+    }
+
+    private function obtainToken(string $email, string $password = 'password'): string
+    {
+        $this->client->request(
+            'POST',
+            '/api/login_check',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode([
+                'email' => $email,
+                'password' => $password,
+            ], JSON_THROW_ON_ERROR),
+        );
+
+        self::assertResponseIsSuccessful();
+
+        /** @var array{token: string} $payload */
+        $payload = json_decode(
+            $this->client->getResponse()->getContent() ?: '',
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
+        return $payload['token'];
+    }
+
+    private function hashPassword(User $user, string $plain = 'password'): void
+    {
+        /** @var UserPasswordHasherInterface $hasher */
+        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        $user->setPassword($hasher->hashPassword($user, $plain));
     }
 
     /**
@@ -192,6 +231,8 @@ final class ApiEventControllerTest extends WebTestCase
 
         $organizer = $this->user('organizer-'.$suffix.'@eemi-events.test', ['ROLE_ORGANIZER']);
         $user = $this->user('user-'.$suffix.'@eemi-events.test');
+        $this->hashPassword($organizer);
+        $this->hashPassword($user);
         $category = (new Category())->setName('Tech '.$suffix);
         $venue = (new Venue())->setName('EEMI Paris')->setCity('Paris');
 

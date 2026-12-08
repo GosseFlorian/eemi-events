@@ -4,7 +4,7 @@ Fil rouge Symfony 7.4 LTS : plateforme d’événements (catalogue, inscriptions
 
 ## Prérequis
 
-- PHP 8.4
+- PHP 8.4 avec extension **sodium** (requise par Lexik JWT / `lcobucci/jwt`)
 - Composer
 - PostgreSQL 18
 - Symfony CLI (optionnel, pour `symfony serve`)
@@ -54,17 +54,42 @@ php bin/phpunit
 
 ## API REST manuelle
 
-Auth **session** (même firewall que le site) : connectez-vous via `/login` avant les `POST`.
+### Authentification JWT
+
+1. Copier les clés JWT (une fois) si `config/jwt/*.pem` n’existent pas :
+
+```bash
+php bin/console lexik:jwt:generate-keypair --skip-if-exists
+```
+
+(Le dépôt ignore les `.pem` ; en local, vous pouvez aussi copier la paire depuis le projet `main`.)
+
+2. Obtenir un token :
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/login_check \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@eemi-events.test","password":"password"}'
+```
+
+3. Envoyer `Authorization: Bearer <token>` sur les `POST` API protégés.
+
+Le site web (`/login`, formulaires) reste sur le firewall **session** ; les routes `^/api` sont **stateless** (JWT), comme sur la branche `main`.
+
+### Endpoints
 
 | Méthode | URL | Auth | Codes utiles |
 |---|---|---|---|
+| `POST` | `/api/login_check` | non | `200` + `{ "token": "..." }` |
 | `GET` | `/api/events` | non | `200` — liste des publiés à venir |
 | `GET` | `/api/events?limit=10&category=1&city=Paris&from=2026-01-01` | non | filtres alignés sur `/events` |
 | `GET` | `/api/events/{id}` | non | `404` si brouillon ou inconnu |
-| `POST` | `/api/events/{id}/registrations` | utilisateur | `201`, `401`, `404`, `409`, `422` |
-| `POST` | `/api/events/{id}/cancel` | utilisateur | `200`, `401`, `403`, `404`, `422` |
+| `POST` | `/api/events/{id}/registrations` | JWT | `201`, `401`, `404`, `409`, `422` |
+| `POST` | `/api/events/{id}/cancel` | JWT | `200`, `401`, `403`, `404`, `422` |
 
 Réponse `cancel` (type `RegistrationView`) : `id`, `status`, `eventId`, `eventTitle`, `startsAt`.
+
+CORS : variable `CORS_ALLOW_ORIGIN` dans `.env` (localhost / 127.0.0.1 par défaut).
 
 ## Checklist partie 9
 
