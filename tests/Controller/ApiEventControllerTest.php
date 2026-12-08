@@ -112,6 +112,60 @@ final class ApiEventControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testIndexHonorsCategoryFilter(): void
+    {
+        [$user, $event] = $this->persistPublishedEvent();
+        unset($user);
+        $categoryId = $event->getCategory()?->getId();
+        self::assertNotNull($categoryId);
+
+        $this->client->request('GET', '/api/events?category='.$categoryId);
+
+        self::assertResponseStatusCodeSame(200);
+        $payload = $this->jsonPayload();
+        self::assertNotEmpty($payload);
+        self::assertSame($event->getId(), $payload[0]['id']);
+    }
+
+    public function testCancelReturns200(): void
+    {
+        [$user, $event] = $this->persistPublishedEvent();
+        $this->client->loginUser($user);
+
+        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+        self::assertResponseStatusCodeSame(201);
+
+        $this->client->request('POST', '/api/events/'.$event->getId().'/cancel');
+
+        self::assertResponseStatusCodeSame(200);
+        $payload = $this->jsonPayload();
+        self::assertSame('cancelled', $payload['status']);
+        self::assertSame($event->getId(), $payload['eventId']);
+    }
+
+    public function testCancelAnonymousReturns401(): void
+    {
+        [, $event] = $this->persistPublishedEvent();
+
+        $this->client->request('POST', '/api/events/'.$event->getId().'/cancel');
+
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testCancelWithoutRegistrationReturns403(): void
+    {
+        [$user, $event] = $this->persistPublishedEvent();
+        $other = $this->user('other-'.bin2hex(random_bytes(4)).'@eemi-events.test');
+        $this->entityManager->persist($other);
+        $this->entityManager->flush();
+
+        $this->client->loginUser($other);
+
+        $this->client->request('POST', '/api/events/'.$event->getId().'/cancel');
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
     /**
      * @return array<string, mixed>
      */

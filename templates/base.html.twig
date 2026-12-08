@@ -21,6 +21,12 @@
     <body>
         <header>
             <a href="{{ path('app_home') }}">EEMI Events</a>
+            <nav>
+                <a href="{{ path('app_event_index') }}">Événements</a>
+                {% if is_granted('ROLE_ORGANIZER') %}
+                    <a href="{{ path('app_organizer_event_index') }}">Mes événements</a>
+                {% endif %}
+            </nav>
             {% if app.user %}
                 <p class="account">
                     <span>{{ app.user.userIdentifier }}</span>

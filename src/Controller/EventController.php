@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Repository\CategoryRepository;
 use App\Repository\EventRepository;
 use App\Repository\RegistrationRepository;
+use App\Security\EventVoter;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -56,6 +57,10 @@ final class EventController extends AbstractController
         #[MapEntity(mapping: ['slug' => 'slug'])]
         Event $event
     ): Response {
+        if ($event->getStatus() !== 'published' && !$this->isGranted(EventVoter::EDIT, $event)) {
+            throw $this->createNotFoundException();
+        }
+
         $user = $this->getUser();
         $registration = $user instanceof User
             ? $this->registrations->findFor($user, $event)

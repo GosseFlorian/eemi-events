@@ -54,12 +54,17 @@ php bin/phpunit
 
 ## API REST manuelle
 
-| Méthode | URL | Auth |
-|---|---|---|
-| `GET` | `/api/events` | non |
-| `GET` | `/api/events?limit=10` | non |
-| `GET` | `/api/events/{id}` | non (404 si draft) |
-| `POST` | `/api/events/{id}/registrations` | session (401 / 201 / 409) |
+Auth **session** (même firewall que le site) : connectez-vous via `/login` avant les `POST`.
+
+| Méthode | URL | Auth | Codes utiles |
+|---|---|---|---|
+| `GET` | `/api/events` | non | `200` — liste des publiés à venir |
+| `GET` | `/api/events?limit=10&category=1&city=Paris&from=2026-01-01` | non | filtres alignés sur `/events` |
+| `GET` | `/api/events/{id}` | non | `404` si brouillon ou inconnu |
+| `POST` | `/api/events/{id}/registrations` | utilisateur | `201`, `401`, `404`, `409`, `422` |
+| `POST` | `/api/events/{id}/cancel` | utilisateur | `200`, `401`, `403`, `404`, `422` |
+
+Réponse `cancel` (type `RegistrationView`) : `id`, `status`, `eventId`, `eventTitle`, `startsAt`.
 
 ## Checklist partie 9
 
@@ -79,4 +84,7 @@ php bin/phpunit
 - [x] CSRF sur actions web
 - [x] tests critiques verts
 - [x] README
-- [x] endpoints REST manuels
+- [x] endpoints REST manuels (liste, détail, inscription, annulation)
+- [x] liste organisateur (`/organizer/events`)
+- [x] brouillons masqués côté web (404 sauf organisateur / admin)
+- [x] `PublishEvent` / `CreateEvent`

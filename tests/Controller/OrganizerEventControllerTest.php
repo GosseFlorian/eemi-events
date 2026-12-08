@@ -13,4 +13,5 @@ final class OrganizerEventControllerTest extends WebTestCase
 
         self::assertResponseRedirects('/login');
     }
+
 }

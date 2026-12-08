@@ -2,12 +2,17 @@
 
 namespace App\Controller;
 
+use App\Application\CancelRegistration;
 use App\Application\RegisterToEvent;
+use App\Dto\RegistrationView;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Exception\AlreadyRegistered;
+use App\Exception\CancellationClosed;
 use App\Exception\EventRegistrationClosed;
+use App\Exception\NotYourRegistration;
 use App\Repository\EventRepository;
+use App\Repository\RegistrationRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +23,9 @@ final class ApiEventController extends AbstractController
 {
     public function __construct(
         private readonly EventRepository $events,
+        private readonly RegistrationRepository $registrations,
         private readonly RegisterToEvent $registerToEvent,
+        private readonly CancelRegistration $cancelRegistration,
     ) {
     }
 
@@ -28,8 +35,21 @@ final class ApiEventController extends AbstractController
         $limit = $request->query->getInt('limit', 20);
         $limit = max(1, min($limit, 100));
 
+        $categoryRaw = $request->query->getString('category');
+        $categoryId = ctype_digit($categoryRaw) ? (int) $categoryRaw : null;
+        $city = trim($request->query->getString('city'));
+        $fromRaw = $request->query->getString('from');
+        $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', $fromRaw) === 1
+            ? new \DateTimeImmutable($fromRaw)
+            : null;
+
         return $this->json(
-            $this->events->findUpcomingPublished($limit),
+            $this->events->findUpcomingPublished(
+                $limit,
+                $categoryId,
+                $city !== '' ? $city : null,
+                $from,
+            ),
             Response::HTTP_OK,
             context: ['groups' => ['event:read']],
         );
@@ -81,12 +101,56 @@ final class ApiEventController extends AbstractController
                 Response::HTTP_CREATED,
             );
         } catch (AlreadyRegistered $exception) {
-            // Doublon = conflit de ressource (409), pas une erreur de validation (422).
             return $this->json(
                 ['error' => $exception->getMessage()],
                 Response::HTTP_CONFLICT,
             );
         } catch (EventRegistrationClosed $exception) {
+            return $this->json(
+                ['error' => $exception->getMessage()],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+            );
+        }
+    }
+
+    #[Route('/api/events/{id}/cancel', name: 'api_event_cancel', methods: ['POST'])]
+    public function cancel(Event $event): JsonResponse
+    {
+        if ($event->getStatus() !== 'published') {
+            return $this->json(
+                ['error' => 'Not found.'],
+                Response::HTTP_NOT_FOUND,
+            );
+        }
+
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            return $this->json(
+                ['error' => 'Authentication required.'],
+                Response::HTTP_UNAUTHORIZED,
+            );
+        }
+
+        try {
+            ($this->cancelRegistration)($user, $event);
+            $registration = $this->registrations->findFor($user, $event);
+            if ($registration === null) {
+                return $this->json(
+                    ['error' => 'Registration not found.'],
+                    Response::HTTP_INTERNAL_SERVER_ERROR,
+                );
+            }
+
+            return $this->json(
+                RegistrationView::fromEntity($registration)->toArray(),
+                Response::HTTP_OK,
+            );
+        } catch (NotYourRegistration $exception) {
+            return $this->json(
+                ['error' => $exception->getMessage()],
+                Response::HTTP_FORBIDDEN,
+            );
+        } catch (CancellationClosed $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
                 Response::HTTP_UNPROCESSABLE_ENTITY,

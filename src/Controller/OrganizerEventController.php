@@ -2,8 +2,13 @@
 
 namespace App\Controller;
 
+use App\Application\CreateEvent;
+use App\Application\PublishEvent;
 use App\Entity\Event;
+use App\Entity\User;
+use App\Exception\EventNotPublishable;
 use App\Form\EventType;
+use App\Repository\EventRepository;
 use App\Security\EventVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -11,7 +16,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\String\Slugger\AsciiSlugger;
 
 final class OrganizerEventController extends AbstractController
 {
@@ -21,25 +25,35 @@ final class OrganizerEventController extends AbstractController
     }
 
     #[Route('/organizer/events', name: 'app_organizer_event_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(EventRepository $events): Response
     {
-        return $this->render('organizer/event/index.html.twig');
+        $organizer = $this->getUser();
+        if (!$organizer instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->render('organizer/event/index.html.twig', [
+            'events' => $events->findByOrganizer($organizer),
+        ]);
     }
 
     #[Route('/organizer/events/new', name: 'app_event_new')]
     public function new(
         Request $request,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        CreateEvent $createEvent,
     ): Response {
+        $organizer = $this->getUser();
+        if (!$organizer instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
         $event = new Event();
         $form = $this->createForm(EventType::class, $event);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $event->setOrganizer($this->getUser());
-            $event->setSlug(
-                (new AsciiSlugger())->slug($event->getTitle())->lower()->toString()
-            );
+            ($createEvent)($event, $organizer);
             $entityManager->persist($event);
             $entityManager->flush();
             $this->addFlash('success', 'Événement créé.');
@@ -103,7 +117,7 @@ final class OrganizerEventController extends AbstractController
     public function publish(
         Request $request,
         Event $event,
-        EntityManagerInterface $entityManager
+        PublishEvent $publishEvent,
     ): Response {
         $this->denyAccessUnlessGranted(EventVoter::PUBLISH, $event);
 
@@ -111,10 +125,13 @@ final class OrganizerEventController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $event->setStatus('published');
-        $entityManager->flush();
-        $this->logger->info('Event published', ['eventId' => $event->getId()]);
-        $this->addFlash('success', 'Événement publié.');
+        try {
+            ($publishEvent)($event);
+            $this->logger->info('Event published', ['eventId' => $event->getId()]);
+            $this->addFlash('success', 'Événement publié.');
+        } catch (EventNotPublishable $exception) {
+            $this->addFlash('error', $exception->getMessage());
+        }
 
         return $this->redirectToRoute('app_event_show', [
             'slug' => $event->getSlug(),
