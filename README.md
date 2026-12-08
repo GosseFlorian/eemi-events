@@ -72,7 +72,7 @@ curl -s -X POST http://127.0.0.1:8000/api/login_check \
   -d '{"email":"user@eemi-events.test","password":"password"}'
 ```
 
-3. Envoyer `Authorization: Bearer <token>` sur les `POST` API protégés.
+3. Envoyer `Authorization: Bearer <token>` sur les routes API protégées (`POST` événements, `GET /api/me/registrations`, …).
 
 Le site web (`/login`, formulaires) reste sur le firewall **session** ; les routes `^/api` sont **stateless** (JWT), comme sur la branche `main`.
 
@@ -86,8 +86,13 @@ Le site web (`/login`, formulaires) reste sur le firewall **session** ; les rout
 | `GET` | `/api/events/{id}` | non | `404` si brouillon ou inconnu |
 | `POST` | `/api/events/{id}/registrations` | JWT | `201`, `401`, `404`, `409`, `422` |
 | `POST` | `/api/events/{id}/cancel` | JWT | `200`, `401`, `403`, `404`, `422` |
+| `GET` | `/api/categories` | non | `200` — `id`, `name` |
+| `GET` | `/api/categories/{id}` | non | `200` / `404` |
+| `GET` | `/api/venues` | non | `200` — `id`, `name`, `city` |
+| `GET` | `/api/venues/{id}` | non | `200` / `404` |
+| `GET` | `/api/me/registrations` | JWT (`ROLE_USER`) | `200` — tableau `RegistrationView` / `401` |
 
-Réponse `cancel` (type `RegistrationView`) : `id`, `status`, `eventId`, `eventTitle`, `startsAt`.
+Réponse `RegistrationView` : `id`, `status`, `eventId`, `eventTitle`, `startsAt` (inscription, annulation, liste « moi »).
 
 CORS : variable `CORS_ALLOW_ORIGIN` dans `.env` (localhost / 127.0.0.1 par défaut).
 

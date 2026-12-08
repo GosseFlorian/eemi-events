@@ -26,6 +26,21 @@ class RegistrationRepository extends ServiceEntityRepository
         ]);
     }
 
+    /**
+     * @return list<Registration>
+     */
+    public function findForUser(User $user): array
+    {
+        return $this->createQueryBuilder('r')
+            ->addSelect('e')
+            ->innerJoin('r.event', 'e')
+            ->andWhere('r.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('e.startsAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function existsFor(User $user, Event $event): bool
     {
         $count = $this->createQueryBuilder('r')
