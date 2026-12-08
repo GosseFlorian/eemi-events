@@ -209,8 +209,22 @@ final class ApiEventController extends AbstractController
         );
     }
 
-    #[Route('/api/events/{id}/registrations', name: 'api_event_register', methods: ['POST'])]
+    #[Route('/api/events/{id}/register', name: 'api_event_register', methods: ['POST'])]
     public function register(Event $event): JsonResponse
+    {
+        return $this->registerToPublishedEvent($event);
+    }
+
+    /**
+     * Alias cours partie 8 (même comportement que /register).
+     */
+    #[Route('/api/events/{id}/registrations', name: 'api_event_register_legacy', methods: ['POST'])]
+    public function registerLegacy(Event $event): JsonResponse
+    {
+        return $this->registerToPublishedEvent($event);
+    }
+
+    private function registerToPublishedEvent(Event $event): JsonResponse
     {
         if ($event->getStatus() !== 'published') {
             return $this->json(
@@ -231,10 +245,7 @@ final class ApiEventController extends AbstractController
             $registration = ($this->registerToEvent)($user, $event);
 
             return $this->json(
-                [
-                    'id' => $registration->getId(),
-                    'status' => $registration->getStatus(),
-                ],
+                RegistrationView::fromEntity($registration)->toArray(),
                 Response::HTTP_CREATED,
             );
         } catch (AlreadyRegistered $exception) {

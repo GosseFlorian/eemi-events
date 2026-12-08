@@ -61,7 +61,7 @@ final class ApiReferenceControllersTest extends WebTestCase
         $event = $this->publishedEvent();
         $token = $this->obtainToken('user@eemi-events.test');
 
-        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations', server: [
+        $this->client->request('POST', '/api/events/'.$event->getId().'/register', server: [
             'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
         self::assertResponseStatusCodeSame(201);

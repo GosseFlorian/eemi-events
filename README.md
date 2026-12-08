@@ -87,7 +87,8 @@ Le site web (`/login`, formulaires) reste sur le firewall **session** ; les rout
 | `POST` | `/api/events` | JWT `ROLE_ORGANIZER` | `201` brouillon / `403` / `422` |
 | `PATCH` | `/api/events/{id}` | JWT `EVENT_EDIT` | `200` / `403` / `422` (pas de `published` via PATCH) |
 | `POST` | `/api/events/{id}/publish` | JWT `EVENT_PUBLISH` | `200` / `403` / `422` |
-| `POST` | `/api/events/{id}/registrations` | JWT | `201`, `401`, `404`, `409`, `422` |
+| `POST` | `/api/events/{id}/register` | JWT | `201` + `RegistrationView`, `401`, `404`, `409`, `422` |
+| `POST` | `/api/events/{id}/registrations` | JWT | alias (cours partie 8), même contrat que `/register` |
 | `POST` | `/api/events/{id}/cancel` | JWT | `200`, `401`, `403`, `404`, `422` |
 | `GET` | `/api/categories` | non | `200` — `id`, `name` |
 | `GET` | `/api/categories/{id}` | non | `200` / `404` |

@@ -72,19 +72,34 @@ final class ApiEventControllerTest extends WebTestCase
     {
         [$user, $event] = $this->persistPublishedEvent();
 
-        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
+        $this->apiPost('/api/events/'.$event->getId().'/register', $user);
 
         self::assertResponseStatusCodeSame(201);
         $payload = $this->jsonPayload();
         self::assertSame('confirmed', $payload['status']);
         self::assertArrayHasKey('id', $payload);
+        self::assertSame($event->getId(), $payload['eventId']);
+        self::assertSame($event->getTitle(), $payload['eventTitle']);
+        self::assertArrayHasKey('startsAt', $payload);
+    }
+
+    public function testRegisterLegacyPathReturnsSameContract(): void
+    {
+        [$user, $event] = $this->persistPublishedEvent();
+
+        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
+
+        self::assertResponseStatusCodeSame(201);
+        $payload = $this->jsonPayload();
+        self::assertSame('confirmed', $payload['status']);
+        self::assertArrayHasKey('eventTitle', $payload);
     }
 
     public function testRegisterAnonymousReturns401(): void
     {
         [, $event] = $this->persistPublishedEvent();
 
-        $this->client->request('POST', '/api/events/'.$event->getId().'/registrations');
+        $this->client->request('POST', '/api/events/'.$event->getId().'/register');
 
         self::assertResponseStatusCodeSame(401);
     }
@@ -93,10 +108,10 @@ final class ApiEventControllerTest extends WebTestCase
     {
         [$user, $event] = $this->persistPublishedEvent();
 
-        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
+        $this->apiPost('/api/events/'.$event->getId().'/register', $user);
         self::assertResponseStatusCodeSame(201);
 
-        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
+        $this->apiPost('/api/events/'.$event->getId().'/register', $user);
 
         self::assertResponseStatusCodeSame(409);
     }
@@ -105,7 +120,7 @@ final class ApiEventControllerTest extends WebTestCase
     {
         [$user, $event] = $this->persistPublishedEvent(['status' => 'draft']);
 
-        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
+        $this->apiPost('/api/events/'.$event->getId().'/register', $user);
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -129,7 +144,7 @@ final class ApiEventControllerTest extends WebTestCase
     {
         [$user, $event] = $this->persistPublishedEvent();
 
-        $this->apiPost('/api/events/'.$event->getId().'/registrations', $user);
+        $this->apiPost('/api/events/'.$event->getId().'/register', $user);
         self::assertResponseStatusCodeSame(201);
 
         $this->apiPost('/api/events/'.$event->getId().'/cancel', $user);
