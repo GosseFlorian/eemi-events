@@ -37,11 +37,22 @@ final class EventController extends AbstractController
             ? new \DateTimeImmutable($fromRaw)
             : null;
 
+        $perPage = 5;
+        $page = max(1, $request->query->getInt('page', 1));
+        $cityFilter = $city !== '' ? $city : null;
+        $total = $this->events->countUpcomingPublished($categoryId, $cityFilter, $from);
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        if ($page > $totalPages) {
+            $page = $totalPages;
+        }
+
         return $this->render('event/index.html.twig', [
             'events' => $this->events->findUpcomingPublished(
                 categoryId: $categoryId,
-                city: $city !== '' ? $city : null,
+                city: $cityFilter,
                 from: $from,
+                page: $page,
+                perPage: $perPage,
             ),
             'categories' => $categories->findBy([], ['name' => 'ASC']),
             'filters' => [
@@ -49,6 +60,10 @@ final class EventController extends AbstractController
                 'category' => $categoryId,
                 'from' => $fromRaw,
             ],
+            'page' => $page,
+            'totalPages' => $totalPages,
+            'totalEvents' => $total,
+            'perPage' => $perPage,
         ]);
     }
 

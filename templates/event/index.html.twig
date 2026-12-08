@@ -28,13 +28,39 @@
         <button type="submit">Filtrer</button>
     </form>
 
+    {% if totalEvents > 0 %}
+        <p>{{ totalEvents }} événement{{ totalEvents > 1 ? 's' : '' }} — page {{ page }} / {{ totalPages }}</p>
+    {% endif %}
+
     {% for event in events %}
         <article>
             <h2>{{ event.title }}</h2>
-            <p>{{ event.startsAt|date('d/m/Y H:i') }}</p>
+            <p>{{ event.category.name }} · {{ event.venue.city }}</p>
+            <p>{{ event.startsAt|date('d/m/Y H:i') }} — {{ event.venue.name }}</p>
             <a href="{{ path('app_event_show', { slug: event.slug }) }}">Voir</a>
         </article>
     {% else %}
-        <p>Aucun événement.</p>
+        <p>Aucun événement ne correspond à ces critères.</p>
     {% endfor %}
+
+    {% if totalPages > 1 %}
+        <nav aria-label="Pagination des événements">
+            {% set paginationQuery = {
+                city: filters.city,
+                category: filters.category ?: '',
+                from: filters.from,
+            } %}
+            {% if page > 1 %}
+                <a href="{{ path('app_event_index', paginationQuery|merge({ page: page - 1 })) }}">← Précédent</a>
+            {% else %}
+                <span>← Précédent</span>
+            {% endif %}
+            <span>Page {{ page }} sur {{ totalPages }}</span>
+            {% if page < totalPages %}
+                <a href="{{ path('app_event_index', paginationQuery|merge({ page: page + 1 })) }}">Suivant →</a>
+            {% else %}
+                <span>Suivant →</span>
+            {% endif %}
+        </nav>
+    {% endif %}
 {% endblock %}

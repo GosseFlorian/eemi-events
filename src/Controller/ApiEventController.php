@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Application\ApiEventListQueryFactory;
 use App\Application\CancelRegistration;
 use App\Application\CreateEventFromInput;
 use App\Application\PatchEventFromInput;
@@ -50,28 +51,30 @@ final class ApiEventController extends AbstractController
     }
 
     #[Route('/api/events', name: 'api_event_index', methods: ['GET'])]
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, ApiEventListQueryFactory $listQueryFactory): JsonResponse
     {
-        $limit = $request->query->getInt('limit', 20);
-        $limit = max(1, min($limit, 100));
+        $listContext = ['groups' => ['event:list', 'venue:read']];
 
-        $categoryRaw = $request->query->getString('category');
-        $categoryId = ctype_digit($categoryRaw) ? (int) $categoryRaw : null;
-        $city = trim($request->query->getString('city'));
-        $fromRaw = $request->query->getString('from');
-        $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', $fromRaw) === 1
-            ? new \DateTimeImmutable($fromRaw)
-            : null;
+        if ($listQueryFactory->isLegacyLimitOnlyRequest($request)) {
+            return $this->json(
+                $this->events->findByFilters($listQueryFactory->legacyLimitFilters($request)),
+                Response::HTTP_OK,
+                context: $listContext,
+            );
+        }
+
+        $filters = $listQueryFactory->fromRequest($request);
+        $total = $this->events->countByFilters($filters);
 
         return $this->json(
-            $this->events->findUpcomingPublished(
-                $limit,
-                $categoryId,
-                $city !== '' ? $city : null,
-                $from,
-            ),
+            [
+                'items' => $this->events->findByFilters($filters),
+                'total' => $total,
+                'page' => max(1, $filters->page),
+                'perPage' => $filters->perPage,
+            ],
             Response::HTTP_OK,
-            context: ['groups' => ['event:read']],
+            context: $listContext,
         );
     }
 

@@ -136,8 +136,8 @@ final class ApiEventControllerTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         $payload = $this->jsonPayload();
-        self::assertNotEmpty($payload);
-        self::assertSame($event->getId(), $payload[0]['id']);
+        self::assertNotEmpty($payload['items']);
+        self::assertSame($event->getId(), $payload['items'][0]['id']);
     }
 
     public function testCancelReturns200(): void

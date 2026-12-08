@@ -81,8 +81,10 @@ Le site web (`/login`, formulaires) reste sur le firewall **session** ; les rout
 | Méthode | URL | Auth | Codes utiles |
 |---|---|---|---|
 | `POST` | `/api/login_check` | non | `200` + `{ "token": "..." }` |
-| `GET` | `/api/events` | non | `200` — liste des publiés à venir |
-| `GET` | `/api/events?limit=10&category=1&city=Paris&from=2026-01-01` | non | filtres alignés sur `/events` |
+| `GET` | `/api/events` | non | `200` — `{ items, total, page, perPage }` (publiés ; brouillons si `ROLE_ADMIN`) |
+| `GET` | `/api/events?page=2&itemsPerPage=12` | non | pagination (défaut 12 / page, comme API Platform) |
+| `GET` | `/api/events?limit=10` | non | **legacy** : tableau JSON plat (cours), événements à venir |
+| `GET` | `/api/events?search=…&title=…&status=published&sortDate=asc&startsAt=2026-01-01&category=1&city=Paris&from=2026-01-01` | non | filtres avancés (`category` = id ou IRI) |
 | `GET` | `/api/events/{id}` | non / JWT si brouillon (organisateur) | `404` si non autorisé |
 | `POST` | `/api/events` | JWT `ROLE_ORGANIZER` | `201` brouillon / `403` / `422` |
 | `PATCH` | `/api/events/{id}` | JWT `EVENT_EDIT` | `200` / `403` / `422` (pas de `published` via PATCH) |
