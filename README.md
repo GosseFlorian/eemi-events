@@ -100,6 +100,23 @@ Le site web (`/login`, formulaires) reste sur le firewall **session** ; les rout
 
 Réponse `RegistrationView` : `id`, `status`, `eventId`, `eventTitle`, `startsAt` (inscription, annulation, liste « moi »).
 
+### OpenAPI
+
+- Fichier versionné : [`openapi.json`](openapi.json) (contrat REST manuel, OpenAPI 3.1).
+- En local : [http://127.0.0.1:8000/openapi.json](http://127.0.0.1:8000/openapi.json) (route `app_openapi`).
+- Importable dans Postman / Insomnia / Scalar. Pas de JSON-LD (contrairement à la branche `main` / API Platform).
+
+### Groupes de sérialisation (API)
+
+| Groupe | Usage |
+|--------|--------|
+| `event:list` | Champs liste : `id`, `title`, `startsAt`, `venue` |
+| `event:detail` | Fiche / écriture réponse : description, dates, `status`, `category`, … |
+| `category:read` | `id`, `name` |
+| `venue:read` | `id`, `name`, `city` |
+
+Les relations `organizer`, `registrations` ne sont **pas** exposées (`#[Ignore]` ou absence de groupe).
+
 CORS : variable `CORS_ALLOW_ORIGIN` dans `.env` (localhost / 127.0.0.1 par défaut).
 
 ## Checklist partie 9
@@ -124,3 +141,4 @@ CORS : variable `CORS_ALLOW_ORIGIN` dans `.env` (localhost / 127.0.0.1 par défa
 - [x] liste organisateur (`/organizer/events`)
 - [x] brouillons masqués côté web (404 sauf organisateur / admin)
 - [x] `PublishEvent` / `CreateEvent`
+- [x] contrat `openapi.json` + groupes de sérialisation alignés `main`

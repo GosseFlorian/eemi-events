@@ -16,15 +16,15 @@ class Venue
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['event:read', 'venue:read'])]
+    #[Groups(['venue:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 150)]
-    #[Groups(['event:read', 'venue:read'])]
+    #[Groups(['venue:read'])]
     private string $name = '';
 
     #[ORM\Column(length: 100)]
-    #[Groups(['event:read', 'venue:read'])]
+    #[Groups(['venue:read'])]
     private string $city = '';
 
     /**

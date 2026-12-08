@@ -19,13 +19,13 @@ class Event
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['event:read', 'event:list', 'event:detail'])]
+    #[Groups(['event:list', 'event:detail'])]
     private ?int $id = null;
 
     #[Assert\NotBlank]
     #[Assert\Length(min: 3, max: 150)]
     #[ORM\Column(length: 150)]
-    #[Groups(['event:read', 'event:list', 'event:detail'])]
+    #[Groups(['event:list', 'event:detail'])]
     private string $title = '';
 
     #[ORM\Column(length: 180, unique: true)]
@@ -38,7 +38,7 @@ class Event
     private string $description = '';
 
     #[ORM\Column]
-    #[Groups(['event:read', 'event:list', 'event:detail'])]
+    #[Groups(['event:list', 'event:detail'])]
     private \DateTimeImmutable $startsAt;
 
     #[ORM\Column]
@@ -69,7 +69,7 @@ class Event
 
     #[ORM\ManyToOne(inversedBy: 'events')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['event:read', 'event:detail'])]
+    #[Groups(['event:list', 'event:detail'])]
     private ?Venue $venue = null;
 
     #[ORM\ManyToOne(inversedBy: 'organizedEvents')]

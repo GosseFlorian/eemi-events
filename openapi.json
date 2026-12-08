@@ -1,0 +1,529 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EEMI Events API (REST manuel)",
+    "description": "Contrat HTTP de la branche Symfony sans API Platform. JSON plat (pas JSON-LD / Hydra). Sérialisation via groupes Symfony : event:list, event:detail, category:read, venue:read.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    { "name": "Auth" },
+    { "name": "Category" },
+    { "name": "Venue" },
+    { "name": "Event" },
+    { "name": "Registration" }
+  ],
+  "paths": {
+    "/api/login_check": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Obtenir un JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token JWT",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoginResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "tags": ["Category"],
+        "summary": "Liste des catégories",
+        "responses": {
+          "200": {
+            "description": "Tableau de catégories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Category" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/{id}": {
+      "get": {
+        "tags": ["Category"],
+        "summary": "Détail catégorie",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Catégorie",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Category" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/venues": {
+      "get": {
+        "tags": ["Venue"],
+        "summary": "Liste des lieux",
+        "responses": {
+          "200": {
+            "description": "Tableau de lieux",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Venue" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/venues/{id}": {
+      "get": {
+        "tags": ["Venue"],
+        "summary": "Détail lieu",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Lieu",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Venue" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/events": {
+      "get": {
+        "tags": ["Event"],
+        "summary": "Liste paginée d'événements",
+        "description": "Par défaut : publiés uniquement. ROLE_ADMIN voit aussi les brouillons. Legacy : `limit` sans `page` renvoie un tableau plat (événements à venir).",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "itemsPerPage", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 12 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100 }, "description": "Legacy cours (sans page)" },
+          { "name": "title", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "example": "published" } },
+          { "name": "sortDate", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"], "default": "asc" } },
+          { "name": "startsAt", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "from", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "city", "in": "query", "schema": { "type": "string" } },
+          { "name": "category", "in": "query", "schema": { "type": "string" }, "description": "Id ou IRI /api/categories/{id}" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste paginée ou tableau legacy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/EventPaginatedList" },
+                    {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/EventListItem" }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Event"],
+        "summary": "Créer un brouillon",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EventCreateInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Événement créé (draft)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EventDetail" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Unprocessable" }
+        }
+      }
+    },
+    "/api/events/{id}": {
+      "get": {
+        "tags": ["Event"],
+        "summary": "Détail événement",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Publié : lecture anonyme. Brouillon : organisateur / admin (JWT).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EventDetail" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["Event"],
+        "summary": "Modifier un événement",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EventPatchInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Événement mis à jour (pas de publication via PATCH)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EventDetail" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Unprocessable" }
+        }
+      }
+    },
+    "/api/events/{id}/publish": {
+      "post": {
+        "tags": ["Event"],
+        "summary": "Publier un brouillon",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Événement publié",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EventDetail" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/Unprocessable" }
+        }
+      }
+    },
+    "/api/events/{id}/register": {
+      "post": {
+        "tags": ["Registration"],
+        "summary": "S'inscrire à un événement publié",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "201": {
+            "description": "Inscription confirmée",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RegistrationView" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/Unprocessable" }
+        }
+      }
+    },
+    "/api/events/{id}/registrations": {
+      "post": {
+        "tags": ["Registration"],
+        "summary": "Alias cours (même comportement que /register)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "201": {
+            "description": "Inscription confirmée",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RegistrationView" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/{id}/cancel": {
+      "post": {
+        "tags": ["Registration"],
+        "summary": "Annuler son inscription",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": {
+            "description": "Inscription annulée",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RegistrationView" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/Unprocessable" }
+        }
+      }
+    },
+    "/api/me/registrations": {
+      "get": {
+        "tags": ["Registration"],
+        "summary": "Mes inscriptions",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Tableau RegistrationView",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/RegistrationView" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "IdPath": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "integer" }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Non authentifié",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Accès refusé",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Ressource introuvable ou non visible",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Requête invalide",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "Erreur de validation métier",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Conflit (ex. déjà inscrit)",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string" }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": ["token"],
+        "properties": {
+          "token": { "type": "string" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "violations": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" }
+        }
+      },
+      "Venue": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "city": { "type": "string" }
+        }
+      },
+      "EventListItem": {
+        "description": "Groupes event:list + venue embarqué (venue:read)",
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "startsAt": { "type": "string", "format": "date-time" },
+          "venue": { "$ref": "#/components/schemas/Venue" }
+        }
+      },
+      "EventPaginatedList": {
+        "type": "object",
+        "required": ["items", "total", "page", "perPage"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/EventListItem" }
+          },
+          "total": { "type": "integer" },
+          "page": { "type": "integer" },
+          "perPage": { "type": "integer" }
+        }
+      },
+      "EventDetail": {
+        "description": "Groupes event:detail + category:read + venue:read",
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "startsAt": { "type": "string", "format": "date-time" },
+          "endsAt": { "type": "string", "format": "date-time" },
+          "capacity": { "type": "integer" },
+          "status": { "type": "string", "enum": ["draft", "published"] },
+          "registrationDeadline": { "type": "string", "format": "date-time" },
+          "category": { "$ref": "#/components/schemas/Category" },
+          "venue": { "$ref": "#/components/schemas/Venue" }
+        }
+      },
+      "EventCreateInput": {
+        "type": "object",
+        "required": [
+          "title",
+          "description",
+          "startsAt",
+          "endsAt",
+          "capacity",
+          "registrationDeadline",
+          "category",
+          "venue"
+        ],
+        "properties": {
+          "title": { "type": "string", "minLength": 3, "maxLength": 150 },
+          "description": { "type": "string", "minLength": 20 },
+          "startsAt": { "type": "string", "format": "date-time" },
+          "endsAt": { "type": "string", "format": "date-time" },
+          "capacity": { "type": "integer", "minimum": 1 },
+          "registrationDeadline": { "type": "string", "format": "date-time" },
+          "category": { "type": "string", "description": "IRI /api/categories/{id} ou id" },
+          "venue": { "type": "string", "description": "IRI /api/venues/{id} ou id" }
+        }
+      },
+      "EventPatchInput": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "startsAt": { "type": "string", "format": "date-time" },
+          "endsAt": { "type": "string", "format": "date-time" },
+          "capacity": { "type": "integer", "minimum": 1 },
+          "registrationDeadline": { "type": "string", "format": "date-time" },
+          "category": { "type": "string" },
+          "venue": { "type": "string" }
+        }
+      },
+      "RegistrationView": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "status": { "type": "string", "example": "confirmed" },
+          "eventId": { "type": "integer" },
+          "eventTitle": { "type": "string" },
+          "startsAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}
