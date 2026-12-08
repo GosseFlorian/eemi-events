@@ -83,7 +83,10 @@ Le site web (`/login`, formulaires) reste sur le firewall **session** ; les rout
 | `POST` | `/api/login_check` | non | `200` + `{ "token": "..." }` |
 | `GET` | `/api/events` | non | `200` — liste des publiés à venir |
 | `GET` | `/api/events?limit=10&category=1&city=Paris&from=2026-01-01` | non | filtres alignés sur `/events` |
-| `GET` | `/api/events/{id}` | non | `404` si brouillon ou inconnu |
+| `GET` | `/api/events/{id}` | non / JWT si brouillon (organisateur) | `404` si non autorisé |
+| `POST` | `/api/events` | JWT `ROLE_ORGANIZER` | `201` brouillon / `403` / `422` |
+| `PATCH` | `/api/events/{id}` | JWT `EVENT_EDIT` | `200` / `403` / `422` (pas de `published` via PATCH) |
+| `POST` | `/api/events/{id}/publish` | JWT `EVENT_PUBLISH` | `200` / `403` / `422` |
 | `POST` | `/api/events/{id}/registrations` | JWT | `201`, `401`, `404`, `409`, `422` |
 | `POST` | `/api/events/{id}/cancel` | JWT | `200`, `401`, `403`, `404`, `422` |
 | `GET` | `/api/categories` | non | `200` — `id`, `name` |

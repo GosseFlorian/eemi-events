@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -18,13 +19,13 @@ class Event
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['event:read'])]
+    #[Groups(['event:read', 'event:list', 'event:detail'])]
     private ?int $id = null;
 
     #[Assert\NotBlank]
     #[Assert\Length(min: 3, max: 150)]
     #[ORM\Column(length: 150)]
-    #[Groups(['event:read'])]
+    #[Groups(['event:read', 'event:list', 'event:detail'])]
     private string $title = '';
 
     #[ORM\Column(length: 180, unique: true)]
@@ -33,20 +34,24 @@ class Event
     #[Assert\NotBlank]
     #[Assert\Length(min: 20)]
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['event:detail'])]
     private string $description = '';
 
     #[ORM\Column]
-    #[Groups(['event:read'])]
+    #[Groups(['event:read', 'event:list', 'event:detail'])]
     private \DateTimeImmutable $startsAt;
 
     #[ORM\Column]
+    #[Groups(['event:detail'])]
     private \DateTimeImmutable $endsAt;
 
     #[Assert\Positive]
     #[ORM\Column]
+    #[Groups(['event:detail'])]
     private int $capacity = 1;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['event:detail'])]
     private string $status = 'draft';
 
     #[ORM\Column]
@@ -54,15 +59,17 @@ class Event
 
     #[Assert\NotNull]
     #[ORM\Column]
+    #[Groups(['event:detail'])]
     private \DateTimeImmutable $registrationDeadline;
 
     #[ORM\ManyToOne(inversedBy: 'events')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['event:detail'])]
     private ?Category $category = null;
 
     #[ORM\ManyToOne(inversedBy: 'events')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['event:read'])]
+    #[Groups(['event:read', 'event:detail'])]
     private ?Venue $venue = null;
 
     #[ORM\ManyToOne(inversedBy: 'organizedEvents')]
@@ -73,6 +80,7 @@ class Event
      * @var Collection<int, Registration>
      */
     #[ORM\OneToMany(mappedBy: 'event', targetEntity: Registration::class)]
+    #[Ignore]
     private Collection $registrations;
 
     public function __construct()
