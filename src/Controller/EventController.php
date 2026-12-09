@@ -81,9 +81,12 @@ final class EventController extends AbstractController
             ? $this->registrations->findFor($user, $event)
             : null;
 
+        $confirmedCount = $this->registrations->countConfirmedFor($event);
+
         return $this->render('event/show.html.twig', [
             'event' => $event,
             'registration' => $registration,
+            'remainingSpots' => max(0, $event->getCapacity() - $confirmedCount),
         ]);
     }
 

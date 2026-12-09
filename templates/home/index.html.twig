@@ -8,10 +8,4 @@
     <p>
         <a href="{{ path('app_event_index') }}">Voir les événements</a>
     </p>
-    {% if not app.user %}
-        <p class="actions">
-            <a href="{{ path('app_register') }}">Créer un compte</a>
-            <a href="{{ path('app_login') }}">Se connecter</a>
-        </p>
-    {% endif %}
 {% endblock %}

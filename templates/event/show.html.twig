@@ -3,45 +3,57 @@
 {% block title %}{{ event.title }} · EEMI Events{% endblock %}
 
 {% block body %}
-    <h1>{{ event.title }}</h1>
-    <p>{{ event.description }}</p>
-    <ul>
-        <li>Catégorie : {{ event.category.name }}</li>
-        <li>Lieu : {{ event.venue.name }} · {{ event.venue.city }}</li>
-        <li>Début : {{ event.startsAt|date('d/m/Y H:i') }}</li>
-        <li>Fin : {{ event.endsAt|date('d/m/Y H:i') }}</li>
-        <li>Capacité : {{ event.capacity }}</li>
-        <li>Statut : {{ event.status }}</li>
-    </ul>
-    {% if registration and registration.status == 'confirmed' %}
-        <form method="post" action="{{ path('app_event_cancel', { id: event.id }) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ event.id) }}">
-            <button type="submit">Annuler mon inscription</button>
-        </form>
-    {% else %}
-        <form method="post" action="{{ path('app_event_register', { id: event.id }) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token('register' ~ event.id) }}">
-            <button type="submit">S'inscrire</button>
-        </form>
-    {% endif %}
-    {% if is_granted('EVENT_EDIT', event) %}
-        <a href="{{ path('app_event_edit', { id: event.id }) }}">
-            Modifier
-        </a>
-    {% endif %}
-    {% if is_granted('EVENT_DELETE', event) %}
-        <form method="post" action="{{ path('app_event_delete', { id: event.id }) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ event.id) }}">
-            <button>Supprimer</button>
-        </form>
-    {% endif %}
-    {% if is_granted('EVENT_PUBLISH', event) and event.status != 'published' %}
-        <form method="post" action="{{ path('app_event_publish', { id: event.id }) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token('publish' ~ event.id) }}">
-            <button>Publier</button>
-        </form>
-    {% endif %}
-    <p>
-        <a href="{{ path('app_event_index') }}">Retour à la liste</a>
+    <p class="back-link">
+        <a href="{{ path('app_event_index') }}">← Retour à la liste</a>
     </p>
+
+    <article class="event-detail">
+        <header class="event-detail__header">
+            <h1>{{ event.title }}</h1>
+            <p class="event-detail__meta">
+                <span class="chip">{{ event.category.name }}</span>
+                <span class="chip chip--muted">{{ event.venue.city }}</span>
+            </p>
+        </header>
+
+        <p class="event-detail__description">{{ event.description }}</p>
+
+        <ul class="event-detail__facts">
+            <li><span class="event-detail__label">Lieu</span> {{ event.venue.name }} · {{ event.venue.city }}</li>
+            <li><span class="event-detail__label">Début</span> {{ event.startsAt|date('d/m/Y H:i') }}</li>
+            <li><span class="event-detail__label">Fin</span> {{ event.endsAt|date('d/m/Y H:i') }}</li>
+            <li><span class="event-detail__label">Capacité</span> {{ event.capacity }} place{{ event.capacity > 1 ? 's' : '' }}</li>
+            <li><span class="event-detail__label">Places restantes</span> {{ remainingSpots }}</li>
+            <li><span class="event-detail__label">Statut</span> {{ event.status }}</li>
+        </ul>
+
+        <div class="event-detail__actions">
+            {% if registration and registration.status == 'confirmed' %}
+                <form method="post" action="{{ path('app_event_cancel', { id: event.id }) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ event.id) }}">
+                    <button type="submit">Annuler mon inscription</button>
+                </form>
+            {% else %}
+                <form method="post" action="{{ path('app_event_register', { id: event.id }) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('register' ~ event.id) }}">
+                    <button type="submit">S'inscrire</button>
+                </form>
+            {% endif %}
+            {% if is_granted('EVENT_EDIT', event) %}
+                <a class="button-link" href="{{ path('app_event_edit', { id: event.id }) }}">Modifier</a>
+            {% endif %}
+            {% if is_granted('EVENT_DELETE', event) %}
+                <form method="post" action="{{ path('app_event_delete', { id: event.id }) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ event.id) }}">
+                    <button type="submit" class="button-danger">Supprimer</button>
+                </form>
+            {% endif %}
+            {% if is_granted('EVENT_PUBLISH', event) and event.status != 'published' %}
+                <form method="post" action="{{ path('app_event_publish', { id: event.id }) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('publish' ~ event.id) }}">
+                    <button type="submit">Publier</button>
+                </form>
+            {% endif %}
+        </div>
+    </article>
 {% endblock %}

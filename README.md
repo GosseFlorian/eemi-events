@@ -42,6 +42,8 @@ Mot de passe commun : `password`
 | `organizer-b@eemi-events.test` | `ROLE_ORGANIZER` (UX Workshop, Lyon) |
 | `admin@eemi-events.test` | `ROLE_ADMIN` |
 
+Jeu de données : **20 événements** (meetups, brouillons, session 1 place, événement passé, 3 catégories / 3 lieux), identique à la branche `main` — utile pour pagination web, filtres API et tests manuels admin.
+
 ## Tests
 
 En `test`, Symfony ignore `.env.local`. Créer `.env.test.local` avec le même `DATABASE_URL` (Doctrine ajoute le suffixe `_test`).
@@ -121,7 +123,7 @@ CORS : variable `CORS_ALLOW_ORIGIN` dans `.env` (localhost / 127.0.0.1 par défa
 
 - [x] modèle Doctrine cohérent
 - [x] migrations relues
-- [x] fixtures utilisables (3 rôles + events)
+- [x] fixtures utilisables (comptes + catalogue riche, aligné `main`)
 - [x] catalogue événements
 - [x] détail événement
 - [x] recherche / filtre (ville, catégorie, date)

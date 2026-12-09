@@ -21,16 +21,15 @@
     <body>
         <header>
             <a href="{{ path('app_home') }}">EEMI Events</a>
-            <nav>
-                <a href="{{ path('app_event_index') }}">Événements</a>
-                {% if is_granted('ROLE_ORGANIZER') %}
-                    <a href="{{ path('app_organizer_event_index') }}">Mes événements</a>
-                {% endif %}
-            </nav>
             {% if app.user %}
                 <p class="account">
                     <span>{{ app.user.userIdentifier }}</span>
                     <a href="{{ path('app_logout') }}">Se déconnecter</a>
+                </p>
+            {% else %}
+                <p class="actions account">
+                    <a href="{{ path('app_register') }}">Créer un compte</a>
+                    <a href="{{ path('app_login') }}">Se connecter</a>
                 </p>
             {% endif %}
         </header>
