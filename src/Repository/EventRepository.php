@@ -3,7 +3,6 @@
 namespace App\Repository;
 
 use App\Entity\Event;
-use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -76,19 +75,6 @@ class EventRepository extends ServiceEntityRepository
             restrictToPublished: true,
             onlyUpcoming: true,
         ));
-    }
-
-    /**
-     * @return list<Event>
-     */
-    public function findByOrganizer(User $organizer): array
-    {
-        return $this->createQueryBuilder('e')
-            ->andWhere('e.organizer = :organizer')
-            ->setParameter('organizer', $organizer)
-            ->orderBy('e.startsAt', 'DESC')
-            ->getQuery()
-            ->getResult();
     }
 
     private function createListQueryBuilder(EventListFilters $filters, bool $fetchAssociations): QueryBuilder

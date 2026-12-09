@@ -6,9 +6,7 @@ use App\Application\CreateEvent;
 use App\Application\PublishEvent;
 use App\Entity\Event;
 use App\Entity\User;
-use App\Exception\EventNotPublishable;
 use App\Form\EventType;
-use App\Repository\EventRepository;
 use App\Security\EventVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -25,16 +23,9 @@ final class OrganizerEventController extends AbstractController
     }
 
     #[Route('/organizer/events', name: 'app_organizer_event_index', methods: ['GET'])]
-    public function index(EventRepository $events): Response
+    public function index(): Response
     {
-        $organizer = $this->getUser();
-        if (!$organizer instanceof User) {
-            throw $this->createAccessDeniedException();
-        }
-
-        return $this->render('organizer/event/index.html.twig', [
-            'events' => $events->findByOrganizer($organizer),
-        ]);
+        return $this->render('organizer/event/index.html.twig');
     }
 
     #[Route('/organizer/events/new', name: 'app_event_new')]
@@ -125,13 +116,9 @@ final class OrganizerEventController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        try {
-            ($publishEvent)($event);
-            $this->logger->info('Event published', ['eventId' => $event->getId()]);
-            $this->addFlash('success', 'Événement publié.');
-        } catch (EventNotPublishable $exception) {
-            $this->addFlash('error', $exception->getMessage());
-        }
+        ($publishEvent)($event);
+        $this->logger->info('Event published', ['eventId' => $event->getId()]);
+        $this->addFlash('success', 'Événement publié.');
 
         return $this->redirectToRoute('app_event_show', [
             'slug' => $event->getSlug(),

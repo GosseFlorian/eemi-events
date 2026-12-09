@@ -62,8 +62,6 @@ php bin/phpunit
 php bin/console lexik:jwt:generate-keypair --skip-if-exists
 ```
 
-(Le dépôt ignore les `.pem` ; en local, vous pouvez aussi copier la paire depuis le projet `main`.)
-
 2. Obtenir un token :
 
 ```bash
@@ -138,7 +136,6 @@ CORS : variable `CORS_ALLOW_ORIGIN` dans `.env` (localhost / 127.0.0.1 par défa
 - [x] tests critiques verts
 - [x] README
 - [x] endpoints REST manuels (liste, détail, inscription, annulation)
-- [x] liste organisateur (`/organizer/events`)
 - [x] brouillons masqués côté web (404 sauf organisateur / admin)
 - [x] `PublishEvent` / `CreateEvent`
-- [x] contrat `openapi.json` + groupes de sérialisation alignés `main`
+- [x] contrat `openapi.json` + groupes de sérialisation

@@ -4,21 +4,5 @@
 
 {% block body %}
     <h1>Mes événements</h1>
-    <p>
-        <a href="{{ path('app_event_new') }}">Créer un événement</a>
-    </p>
-
-    {% for event in events %}
-        <article>
-            <h2>{{ event.title }}</h2>
-            <p>Début : {{ event.startsAt|date('d/m/Y H:i') }}</p>
-            <p>Statut : {{ event.status }}</p>
-            <p>
-                <a href="{{ path('app_event_show', { slug: event.slug }) }}">Voir</a>
-                <a href="{{ path('app_event_edit', { id: event.id }) }}">Modifier</a>
-            </p>
-        </article>
-    {% else %}
-        <p>Aucun événement pour le moment.</p>
-    {% endfor %}
+    <p>Ici, un organisateur gérera plus tard ses événements.</p>
 {% endblock %}
