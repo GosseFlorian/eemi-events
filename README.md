@@ -13,9 +13,10 @@ Fil rouge Symfony 7.4 LTS : plateforme d’événements (catalogue, inscriptions
 
 ```bash
 composer install
+cp .env.example .env
 ```
 
-Créer `.env.local` (ignoré par git) à partir de `.env` et renseigner la base :
+Créer `.env.local` (ignoré par git) et y mettre les secrets (`APP_SECRET`, `JWT_PASSPHRASE`, base) :
 
 ```dotenv
 APP_ENV=dev
