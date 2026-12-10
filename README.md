@@ -14,6 +14,7 @@ Le TP REST manuel Symfony (partie 8) est archivé dans `archive/symfony-tp8-rest
 
 ```bash
 composer install
+cp .env.example .env
 ```
 
 Créer **`.env.local`** (non versionné) :
@@ -25,7 +26,7 @@ DATABASE_URL="postgresql://USER:PASSWORD@127.0.0.1:5432/eemi_events?serverVersio
 
 ### JWT (API)
 
-Les chemins sont dans `.env` ; en production, mettre **`JWT_PASSPHRASE`** dans `.env.local` uniquement.
+Les chemins sont dans `.env` (copié depuis `.env.example`). Mettre **`JWT_PASSPHRASE`** et **`APP_SECRET`** dans `.env.local` uniquement.
 
 ```bash
 # Si les clés n’existent pas encore (voir aussi openssl manuel sur Windows) :

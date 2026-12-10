@@ -26,3 +26,7 @@
 ###> lexik/jwt-authentication-bundle ###
 /config/jwt/*.pem
 ###< lexik/jwt-authentication-bundle ###
+
+# .env est local. Le modèle versionné est .env.example.
+/.env
+!/.env.example
